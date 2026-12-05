@@ -93,3 +93,36 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 | P(Congestion) | **0.1473** |
 | P(Clear weather) | **0.2778** |
 | P(Congestion AND Clear) | **0.0366** |
+
+### 3.2 Conditional probability
+
+| Probability | Value |
+|---|---|
+| P(Clear \| Congestion) | **0.2483** |
+| P(Temp > 292 K \| Congestion) | **0.2630** |
+
+**Independence test:**
+If congestion and clear weather were independent, P(A ∩ B) = P(A) × P(B).
+- P(Congestion ∩ Clear) = 0.0366
+- P(Congestion) × P(Clear) = 0.1473 × 0.2778 = 0.0409
+
+The two values are not equal, so they are not independent.
+
+**Odds ratio (clear vs cloudy):**
+
+| Weather | Congested hours | Not congested | Odds of congestion |
+|---|---|---|---|
+| Clear | 1,763 | 11,628 | 0.1516 |
+| Clouds | 2,592 | 12,572 | 0.2062 |
+
+Odds ratio = 0.1516 ÷ 0.2062 = 0.735. Clear hours have about 26% lower odds of congestion than cloudy hours.
+
+What the probability analysis suggests: Weather has only a small link to congestion. Most of the link is referring to time of day. Clear skies are more common at night: only 21.5% of clear hours fall in rush-hour periods, compared with 26.9% of cloudy hours. If we look only at rush hours, congestion rates are almost the same (clear 54.7%, cloudy 57.8%).
+
+The real drivers are time and day:
+- 61% of hours at 7 am are congested.
+- 64% of hours at 4 pm are congested.
+- 0% of hours between 7 pm and 5 am are congested.
+- Weekdays are congested 20.4% of the time, compared with 0.4% at weekends.
+
+Weather should be treated as a minor adjustment, not a main predictor.

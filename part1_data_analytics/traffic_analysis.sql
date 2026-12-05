@@ -166,3 +166,55 @@ SELECT ROUND(AVG(traffic_volume > 5500), 4)                            AS p_cong
        ROUND(AVG(weather_main = 'Clear'), 4)                           AS p_clear,
        ROUND(AVG(traffic_volume > 5500 AND weather_main = 'Clear'), 4) AS p_cong_and_clear
 FROM traffic;
+
+-- ---------------------------------------------------------------------
+-- TASK 3.2  Conditional probability, independence and odds ratio
+-- ---------------------------------------------------------------------
+SELECT '--- 3.2 Conditional probability ---' AS section;
+WITH base AS (
+    SELECT COUNT(*) AS n,
+           SUM(traffic_volume > 5500)                               AS cong,
+           SUM(weather_main = 'Clear')                              AS clear,
+           SUM(traffic_volume > 5500 AND weather_main = 'Clear')    AS cong_clear,
+           SUM(traffic_volume > 5500 AND temp > 292)                AS cong_hot,
+           SUM(temp > 292)                                          AS hot
+    FROM traffic
+)
+SELECT ROUND(1.0 * cong_clear / cong, 4)              AS p_clear_given_cong,
+       ROUND(1.0 * clear / n, 4)                      AS p_clear,
+       ROUND(1.0 * cong_hot / cong, 4)                AS p_hightemp_given_cong,
+       ROUND(1.0 * hot / n, 4)                        AS p_hightemp,
+       ROUND(1.0 * cong_clear / n, 4)                 AS p_cong_and_clear,
+       ROUND((1.0 * cong / n) * (1.0 * clear / n), 4) AS p_cong_x_p_clear
+FROM base;
+
+-- Odds ratio: odds of congestion in Clear vs Clouds
+SELECT '--- 3.2 Odds ratio ---' AS section;
+WITH w AS (
+    SELECT weather_main,
+           SUM(traffic_volume > 5500)  AS cong,
+           SUM(traffic_volume <= 5500) AS no_cong
+    FROM traffic
+    WHERE weather_main IN ('Clear', 'Clouds')
+    GROUP BY weather_main
+)
+SELECT weather_main, cong, no_cong,
+       ROUND(1.0 * cong / (cong + no_cong), 4) AS p_congestion,
+       ROUND(1.0 * cong / no_cong, 4)          AS odds_congestion
+FROM w;
+
+SELECT ROUND( (SELECT 1.0*SUM(traffic_volume>5500)/SUM(traffic_volume<=5500) FROM traffic WHERE weather_main='Clear')
+            / (SELECT 1.0*SUM(traffic_volume>5500)/SUM(traffic_volume<=5500) FROM traffic WHERE weather_main='Clouds'), 4)
+       AS odds_ratio_clear_vs_clouds;
+
+-- Supporting view: congestion rate by weather condition
+SELECT weather_main, COUNT(*) AS hours,
+       ROUND(AVG(traffic_volume), 0)                  AS avg_volume,
+       ROUND(100.0 * AVG(traffic_volume > 5500), 1)   AS pct_congested
+FROM traffic GROUP BY weather_main ORDER BY avg_volume DESC;
+
+-- Congestion by hour of day (the real driver)
+SELECT CAST(strftime('%H', date_time) AS INTEGER) AS hour,
+       ROUND(AVG(traffic_volume), 0)                AS avg_volume,
+       ROUND(100.0 * AVG(traffic_volume > 5500), 1) AS pct_congested
+FROM traffic GROUP BY hour ORDER BY hour;
