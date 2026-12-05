@@ -107,3 +107,33 @@ GROUP BY month ORDER BY month;
 -- For Labor Day:
 -- There is almost no temperature change from 2015 to 2016, but traffic fell 23%.
 -- It is about 4 degrees Celsius cooler from 2016 to 2017. The biggest temperature change, but traffic rose 35%.
+
+-- ---------------------------------------------------------------------
+-- TASK 2.1  Descriptive statistics for traffic volume
+-- ---------------------------------------------------------------------
+WITH s AS (
+    SELECT COUNT(*) AS n, AVG(traffic_volume) AS mean,
+           MIN(traffic_volume) AS min_v, MAX(traffic_volume) AS max_v,
+           SUM(traffic_volume * 1.0 * traffic_volume) AS sum_sq
+    FROM traffic
+),
+med AS (
+    SELECT AVG(traffic_volume) AS median FROM (
+        SELECT traffic_volume FROM traffic ORDER BY traffic_volume
+        LIMIT 2 - (SELECT COUNT(*) FROM traffic) % 2
+        OFFSET (SELECT (COUNT(*) - 1) / 2 FROM traffic))
+)
+SELECT n,
+       ROUND(mean, 2)                                          AS mean,
+       median,
+       ROUND((sum_sq - n * mean * mean) / (n - 1), 2)          AS variance_sample,
+       ROUND(SQRT((sum_sq - n * mean * mean) / (n - 1)), 2)    AS std_dev_sample,
+       min_v, max_v, max_v - min_v                             AS range
+FROM s, med;
+
+-- What these statistics tell you:
+-- 1) A typical hour carries about 3,300 vehicles. The mean (3,260) and median (3,380) are close.
+-- 2) The mean is slightly lower than the median: many quiet overnight hours (under 1,000 vehicles) pull the average down. The data is slightly skewed toward low values, so the median is a little more representative.
+-- 3) Traffic is extremely variable: the standard deviation (about 2,000) is 61% of the mean, which is very high. Traffic isn't steady around 3,300. It swings between near-empty nights and rush hours of 5,000–7,000.
+-- It follows a daily pattern: about 380 vehicles at 3 am and about 5,800 at 4 pm. A single average hides this, so the city should plan around peak hours, not daily averages.
+-- 4) The range is inflated by errors: the minimum of 0 is unrealistic for a major interstate. These zero readings come mainly from 23–24 July 2016, when traffic dropped to almost nothing (likely a road closure or sensor fault). Normal traffic ranges from roughly 200 to 7,280. The range is therefore sensitive to outliers and should be read with care.

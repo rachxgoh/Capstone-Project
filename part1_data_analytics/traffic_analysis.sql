@@ -116,3 +116,27 @@ WHERE strftime('%Y-%m', date_time) IN ('2016-01','2017-01','2015-09','2016-09','
   AND strftime('%w', date_time) BETWEEN '1' AND '5'
   AND holiday = 'None'
 GROUP BY month ORDER BY month;
+
+-- ---------------------------------------------------------------------
+-- TASK 2.1  Descriptive statistics for traffic volume
+-- ---------------------------------------------------------------------
+SELECT '--- 2.1 Descriptive statistics ---' AS section;
+WITH s AS (
+    SELECT COUNT(*) AS n, AVG(traffic_volume) AS mean,
+           MIN(traffic_volume) AS min_v, MAX(traffic_volume) AS max_v,
+           SUM(traffic_volume * 1.0 * traffic_volume) AS sum_sq
+    FROM traffic
+),
+med AS (
+    SELECT AVG(traffic_volume) AS median FROM (
+        SELECT traffic_volume FROM traffic ORDER BY traffic_volume
+        LIMIT 2 - (SELECT COUNT(*) FROM traffic) % 2
+        OFFSET (SELECT (COUNT(*) - 1) / 2 FROM traffic))
+)
+SELECT n,
+       ROUND(mean, 2)                                          AS mean,
+       median,
+       ROUND((sum_sq - n * mean * mean) / (n - 1), 2)          AS variance_sample,
+       ROUND(SQRT((sum_sq - n * mean * mean) / (n - 1)), 2)    AS std_dev_sample,
+       min_v, max_v, max_v - min_v                             AS range
+FROM s, med;
