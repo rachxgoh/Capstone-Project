@@ -1,6 +1,6 @@
 # Part 1 – Statistical and Probability Analysis (Tasks 1–3)
 
-All figures come from `traffic_analysis.sql` (SQLite) and were cross-checked in `stats_and_charts.py` (pandas/SciPy). The raw query output is in `sql_output.txt` and `stats_output.txt`.
+All figures come from `traffic_analysis.sql` (SQLite). The raw query output is in `sql_output.txt`.
 
 ---
 
@@ -53,7 +53,7 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 - **New Year's Day** was 3.0 °C warmer in 2017 than in 2016. There is no data for 2015.
 - **Labor Day** cooled slightly from 2015 to 2016 (−0.6 °C), then dropped sharply in 2017 (−4.1 °C), making it the coolest of the three.
 
-**Is this relevant to traffic?** Not much. Holiday traffic (about 1,800–2,500 vehicles per hour) is **30–45% lower than a normal weekday** in the same month (about 3,200–3,700), whatever the temperature. Labor Day 2017 was the coolest yet had the *highest* holiday traffic, which is the opposite of what we would expect if temperature were driving it. **The holiday itself drives traffic, not the weather.** The holiday label only appears on the midnight row, so whole calendar days were used for this comparison.
+**Is this relevant to traffic?** Not much. Holiday traffic (about 1,800–2,500 vehicles per hour) is **31–46% lower than a normal weekday** in the same month (about 3,200–3,700), whatever the temperature. Labor Day 2017 was the coolest yet had the *highest* holiday traffic, which is the opposite of what we would expect if temperature were driving it. **The holiday itself drives traffic, not the weather.** The holiday label only appears on the midnight row, so whole calendar days were used for this comparison.
 
 ---
 
@@ -72,7 +72,7 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 **What these numbers tell us:**
 - **A typical hour carries about 3,300 vehicles.** The mean is slightly *below* the median because many quiet overnight hours (fewer than 1,000 vehicles) pull the average down.
 - **Traffic is very variable.** The standard deviation is about 61% of the mean. This is not random noise: traffic swings between near-empty nights and rush-hour peaks every day.
-- **The range of 0 to 7,280 is inflated by errors.** Zero readings come from the 23–24 Jul 2016 outage or closure. In normal operation, traffic runs from about 200 to 7,300.
+- **The range of 0 to 7,280 is inflated by errors.** Zero readings come from the 23–24 Jul 2016 outage or closure.
 
 ### 2.2 Correlation: temperature vs traffic volume
 **Pearson r = 0.13** (0.13 with or without the ten 0 K errors). r² = 0.018.

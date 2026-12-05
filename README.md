@@ -24,9 +24,7 @@ smart-city-traffic-capstone/
 │   ├── traffic.db
 │   ├── traffic_analysis.sql
 │   ├── traffic_queries_dbbrowser.sql
-│   ├── stats_and_charts.py
-│   ├── charts/
-│   └── *.md / *.txt               ← answers, insights report, Power BI guide, outputs
+│   └── *.md / *.txt               ← answers, insights report, SQL output
 ├── part2_python/                  ← Part 2 (to be added)
 └── part3_machine_learning/        ← Part 3 (to be added)
 ```
@@ -35,7 +33,6 @@ smart-city-traffic-capstone/
 
 - SQLite and DB Browser for SQLite – database and query tool
 - SQL – data loading, cleaning checks and analysis queries
-- Python 3 with pandas, matplotlib and scipy – statistics, probability checks and charts
 - Power BI – interactive dashboard
 - Git / GitHub – version control and submission
 
@@ -59,29 +56,16 @@ The results match `sql_output.txt`.
 
 Option B – DB Browser for SQLite: open `traffic.db` (the data is already loaded), go to the *Execute SQL* tab, open `traffic_queries_dbbrowser.sql`, highlight one query and press Cmd+Return (Mac) / Ctrl+Return (Windows) to run it.
 
-### 2. Statistics, probability and charts
+### 2. Power BI dashboard
 
-Install the Python libraries once, then run the script:
-
-```bash
-pip3 install pandas matplotlib scipy
-python3 stats_and_charts.py
-```
-
-This prints the statistics (saved in `stats_output.txt`) and saves four preview charts to `charts/`.
-
-### 3. Power BI dashboard
-
-`PowerBI_Build_Guide.md` explains step by step how to build the dashboard from the CSV.
-
-> Placeholder: the Power BI file (`.pbix`) will be added to `part1_data_analytics/` once it has been built (Power BI Desktop runs on Windows only). The PNGs in `charts/` preview the four dashboard visuals.
+> Placeholder: the Power BI file (`.pbix`) will be added to `part1_data_analytics/` once it has been built (Power BI Desktop runs on Windows only).
 
 ## Key Part 1 findings
 
 1. Congestion is a rush-hour problem. About 1 hour in 7 is congested (more than 5,500 vehicles). Congestion peaks at 7 am (61% of hours) and 4 pm (64% of hours). Weekdays are congested 20% of the time, weekends under 1%, and 7 pm–5 am is never congested.
 2. Demand is stable, with a small rise in 2017. Average traffic stayed at about 3,200–3,300 vehicles per hour each year; 2017 was highest at 3,341 (+5.4%). Big swings in yearly totals come from missing data, not real change.
-3. Weather matters far less than expected. Temperature has a very weak link to traffic (r = 0.13). Within rush hours, clear and cloudy weather have almost the same congestion rate (55% vs 58%). Holidays have a much bigger effect (30–45% less traffic).
-4. Traffic varies hugely across the day. Mean about 3,260 vehicles per hour, standard deviation about 1,990 – from about 380 at 3 am to over capacity at 4 pm. Daily averages hide the problem.
+3. Weather matters far less than expected. Temperature has a very weak link to traffic (r = 0.13). Within rush hours, clear and cloudy weather have almost the same congestion rate (55% vs 58%). Holidays have a much bigger effect (31–46% less traffic).
+4. Traffic varies hugely across the day. Mean about 3,260 vehicles per hour, standard deviation about 1,990 – nearly empty at 3 am to over capacity at 4 pm. Daily averages hide the problem.
 5. Main recommendation: focus on the weekday afternoon peak (3–5 pm) – ramp metering, adaptive signals, staggered work hours – and plan staffing and roadworks around time of day, not the weather forecast.
 
 Full details: [`part1_data_analytics/Insights_Report.md`](part1_data_analytics/Insights_Report.md) and [`part1_data_analytics/Analysis_Answers.md`](part1_data_analytics/Analysis_Answers.md).
