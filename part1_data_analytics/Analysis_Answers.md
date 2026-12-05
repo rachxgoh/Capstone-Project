@@ -117,6 +117,20 @@ The two values are not equal, so they are not independent.
 
 Odds ratio = 0.1516 ÷ 0.2062 = 0.735. Clear hours have about 26% lower odds of congestion than cloudy hours.
 
+**Rush hour (6–8 am and 3–5 pm) by weather:**
+
+| Weather | % of hours in rush hour | % congested within rush hours |
+|---|---|---|
+| Clear | 21.5% | 54.7% |
+| Clouds | 26.9% | 57.8% |
+
+**Weekday vs weekend:**
+
+| Day type | % congested |
+|---|---|
+| Weekday | 20.4% |
+| Weekend | 0.4% |
+
 What the probability analysis suggests: Weather has only a small link to congestion. Most of the link is referring to time of day. Clear skies are more common at night: only 21.5% of clear hours fall in rush-hour periods, compared with 26.9% of cloudy hours. If we look only at rush hours, congestion rates are almost the same (clear 54.7%, cloudy 57.8%).
 
 The real drivers are time and day:

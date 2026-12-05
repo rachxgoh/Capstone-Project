@@ -218,3 +218,22 @@ SELECT CAST(strftime('%H', date_time) AS INTEGER) AS hour,
        ROUND(AVG(traffic_volume), 0)                AS avg_volume,
        ROUND(100.0 * AVG(traffic_volume > 5500), 1) AS pct_congested
 FROM traffic GROUP BY hour ORDER BY hour;
+
+SELECT '--- 3.2 Rush hour and weekday ---' AS section;
+-- Rush hour (6–8 am and 3–5 pm) by weather: share of hours in rush hour,
+-- and congestion rate within rush hours only
+WITH t AS (
+    SELECT weather_main, traffic_volume,
+           CAST(strftime('%H', date_time) AS INTEGER) IN (6, 7, 8, 15, 16, 17) AS rush
+    FROM traffic
+    WHERE weather_main IN ('Clear', 'Clouds')
+)
+SELECT weather_main,
+       ROUND(100.0 * AVG(rush), 1)                                          AS pct_hours_in_rush,
+       ROUND(100.0 * SUM(rush AND traffic_volume > 5500) / SUM(rush), 1)    AS pct_congested_in_rush
+FROM t GROUP BY weather_main;
+
+-- Congestion rate on weekdays vs weekends
+SELECT CASE WHEN strftime('%w', date_time) IN ('0', '6') THEN 'Weekend' ELSE 'Weekday' END AS day_type,
+       ROUND(100.0 * AVG(traffic_volume > 5500), 1) AS pct_congested
+FROM traffic GROUP BY day_type;
