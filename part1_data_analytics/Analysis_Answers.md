@@ -36,3 +36,21 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 1. **The big swings in totals come from missing data, not from changes in traffic.** 2012 only starts in October, and the sensor was offline from Aug 2014 to Jun 2015. That is why 2014 and 2015 look low and 2013 and 2016 look like huge jumps. The yearly total mostly reflects how many hours were recorded.
 2. **Average traffic per hour has been very stable,** at about 3,170–3,340 vehicles every year. Demand on this road has stayed roughly flat.
 3. **2017 is the most reliable year** (8,713 of 8,760 possible hours recorded) and has the **highest average, 3,341 per hour, 5.4% above 2016**. This is the only real sign of growing demand.
+
+### 1.3 Temperature around holidays
+
+| Holiday | Date | Avg temp | Min–max temp | Avg traffic |
+|---|---|---|---|---|
+| New Year's Day 2015 | 1 Jan 2015 | *no data (sensor gap)* | – | – |
+| New Year's Day 2016 | 1 Jan 2016 | −6.1 °C | −9.2 to −1.2 °C | 1,815 |
+| New Year's Day 2017 | 1 Jan 2017 | −3.1 °C | −5.4 to −1.3 °C | 2,128 |
+| New Year's (observed) 2017 | 2 Jan 2017 | −0.9 °C | −2.7 to −0.1 °C | 2,376 |
+| Labor Day 2015 | 7 Sep 2015 | 22.2 °C | 18.7 to 26.5 °C | 2,430 |
+| Labor Day 2016 | 5 Sep 2016 | 21.6 °C | 18.7 to 24.8 °C | 1,868 |
+| Labor Day 2017 | 4 Sep 2017 | 17.5 °C | 11.8 to 23.1 °C | 2,526 |
+
+**Year-on-year changes:**
+- **New Year's Day** was 3.0 °C warmer in 2017 than in 2016. There is no data for 2015.
+- **Labor Day** cooled slightly from 2015 to 2016 (−0.6 °C), then dropped sharply in 2017 (−4.1 °C), making it the coolest of the three.
+
+**Is this relevant to traffic?** Not much. Holiday traffic (about 1,800–2,500 vehicles per hour) is **30–45% lower than a normal weekday** in the same month (about 3,200–3,700), whatever the temperature. Labor Day 2017 was the coolest yet had the *highest* holiday traffic, which is the opposite of what we would expect if temperature were driving it. **The holiday itself drives traffic, not the weather.** The holiday label only appears on the midnight row, so whole calendar days were used for this comparison.

@@ -79,3 +79,40 @@ SELECT strftime('%Y-%m', date_time) AS month, COUNT(*) AS rows
 FROM traffic
 WHERE date_time BETWEEN '2014-07-01' AND '2015-07-31'
 GROUP BY month ORDER BY month;
+
+-- ---------------------------------------------------------------------
+-- TASK 1.3  Temperature around New Year's Day and Labor Day (2015–2017)
+-- The holiday label is only set on the midnight row, so we take the whole
+-- calendar day of each holiday (and the day before/after for context).
+-- Note: 2017 New Year's was observed on Mon 2 Jan; no data exists for Jan 2015.
+-- ---------------------------------------------------------------------
+SELECT '--- 1.3 Holiday temperatures ---' AS section;
+WITH holiday_days AS (
+    SELECT 'New Years Day' AS holiday, '2015-01-01' AS day UNION ALL
+    SELECT 'New Years Day', '2016-01-01' UNION ALL
+    SELECT 'New Years Day', '2017-01-01' UNION ALL
+    SELECT 'New Years Day (observed)', '2017-01-02' UNION ALL
+    SELECT 'Labor Day',     '2015-09-07' UNION ALL
+    SELECT 'Labor Day',     '2016-09-05' UNION ALL
+    SELECT 'Labor Day',     '2017-09-04'
+)
+SELECT h.holiday,
+       h.day,
+       COUNT(t.date_time)                       AS hourly_rows,
+       ROUND(AVG(t.temp) - 273.15, 1)           AS avg_temp_c,
+       ROUND(MIN(t.temp) - 273.15, 1)           AS min_temp_c,
+       ROUND(MAX(t.temp) - 273.15, 1)           AS max_temp_c,
+       ROUND(AVG(t.traffic_volume), 0)          AS avg_traffic
+FROM holiday_days h
+LEFT JOIN traffic t ON date(t.date_time) = h.day AND t.temp > 0
+GROUP BY h.holiday, h.day
+ORDER BY h.holiday, h.day;
+
+-- Benchmark: average traffic on normal weekdays in the same month
+SELECT strftime('%Y-%m', date_time) AS month,
+       ROUND(AVG(traffic_volume), 0) AS avg_weekday_traffic
+FROM traffic
+WHERE strftime('%Y-%m', date_time) IN ('2016-01','2017-01','2015-09','2016-09','2017-09')
+  AND strftime('%w', date_time) BETWEEN '1' AND '5'
+  AND holiday = 'None'
+GROUP BY month ORDER BY month;
