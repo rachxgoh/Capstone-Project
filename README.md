@@ -23,7 +23,6 @@ smart-city-traffic-capstone/
 │   ├── Metro_Interstate_Traffic_Volume.csv
 │   ├── traffic.db
 │   ├── traffic_analysis.sql
-│   ├── traffic_queries_dbbrowser.sql
 │   └── *.md / *.txt               ← answers, insights report, SQL output
 ├── part2_python/                  ← Part 2 (to be added)
 └── part3_machine_learning/        ← Part 3 (to be added)
@@ -53,8 +52,6 @@ sqlite3 traffic.db < traffic_analysis.sql
 ```
 
 The results match `sql_output.txt`.
-
-Option B – DB Browser for SQLite: open `traffic.db` (the data is already loaded), go to the *Execute SQL* tab, open `traffic_queries_dbbrowser.sql`, highlight one query and press Cmd+Return (Mac) / Ctrl+Return (Windows) to run it.
 
 ### 2. Power BI dashboard
 
