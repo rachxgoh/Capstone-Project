@@ -24,3 +24,42 @@ SELECT SUM(holiday = 'None')        AS non_holiday_rows,
        SUM(rain_1h > 100)           AS rain_outliers,        -- 9,831 mm value
        SUM(traffic_volume IS NULL)  AS null_volume
 FROM traffic;
+
+-- ---------------------------------------------------------------------
+-- TASK 1.2  Annual traffic trends (2012–2017)
+-- ---------------------------------------------------------------------
+WITH yearly AS (
+    SELECT CAST(strftime('%Y', date_time) AS INTEGER) AS year,
+           SUM(traffic_volume)                       AS total_volume,
+           COUNT(DISTINCT date_time)                 AS hours_recorded,
+           ROUND(AVG(traffic_volume), 0)             AS avg_hourly_volume
+    FROM traffic
+    WHERE strftime('%Y', date_time) BETWEEN '2012' AND '2017'
+    GROUP BY year
+)
+SELECT year,
+       total_volume,
+       total_volume - LAG(total_volume) OVER (ORDER BY year)          AS change_vs_prev_year,
+       ROUND(100.0 * (total_volume - LAG(total_volume) OVER (ORDER BY year))
+             / LAG(total_volume) OVER (ORDER BY year), 1)              AS pct_change,
+       CASE WHEN total_volume > LAG(total_volume) OVER (ORDER BY year) THEN 'Increase'
+            WHEN total_volume < LAG(total_volume) OVER (ORDER BY year) THEN 'Decrease'
+            ELSE '-' END                                               AS direction,
+       hours_recorded,
+       avg_hourly_volume
+FROM yearly
+ORDER BY year;
+
+-- Data coverage by month (explains the 2014–2015 gap)
+SELECT strftime('%Y-%m', date_time) AS month, COUNT(*) AS rows
+FROM traffic
+WHERE date_time BETWEEN '2014-07-01' AND '2015-07-31'
+GROUP BY month ORDER BY month;
+
+-- Explain at least two meaningful observations about traffic volume trends:
+-- 1) The yearly totals are distorted by missing data. The large swings (+243%, −44%, +108%) follow the number of hours recorded, not real changes in traffic.
+-- E.g. From 2012 to 2013, the traffic volume increased by 243%. The data only starts on 2 October 2012, so 2012 has about 3 months of data while 2013 has nearly a full year.
+-- From 2013 to 2014, the traffic volume fell by 44%. Data is missing from mid-August to December.
+-- From 2014 to 2015, the traffic volume fell by 10%. Data is missing from January to most of June.
+-- From 2015 to 2016, the traffic volume increased by 108%. Data is missing for half a year, so 2016 looks double by comparison.
+-- 2) Underlying traffic demand is stable but rising slightly. Average hourly volume stays at about 3,170–3,340 every year, with 2017 the highest at 3,341 (+5.4% on 2016).

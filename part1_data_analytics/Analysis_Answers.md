@@ -20,3 +20,19 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 - One rainfall reading of 9,831 mm, which is impossible.
 - 7,629 repeated timestamps, because some hours have more than one weather label.
 - No data at all from **Aug 2014 to Jun 2015**.
+
+### 1.2 Annual traffic trends
+
+| Year | Total volume | Change vs previous year | % change | Direction | Hours recorded | Avg per hour |
+|---|---|---|---|---|---|---|
+| 2012 | 8,208,767 | – | – | – | 2,103 | 3,208 |
+| 2013 | 28,177,412 | +19,968,645 | +243.3% | Increase | 7,294 | 3,287 |
+| 2014 | 15,731,289 | −12,446,123 | −44.2% | Decrease | 4,501 | 3,251 |
+| 2015 | 14,181,206 | −1,550,083 | −9.9% | Decrease | 3,593 | 3,243 |
+| 2016 | 29,494,821 | +15,313,615 | +108.0% | Increase | 7,838 | 3,169 |
+| 2017 | 35,428,156 | +5,933,335 | +20.1% | Increase | 8,713 | 3,341 |
+
+**Observations:**
+1. **The big swings in totals come from missing data, not from changes in traffic.** 2012 only starts in October, and the sensor was offline from Aug 2014 to Jun 2015. That is why 2014 and 2015 look low and 2013 and 2016 look like huge jumps. The yearly total mostly reflects how many hours were recorded.
+2. **Average traffic per hour has been very stable,** at about 3,170–3,340 vehicles every year. Demand on this road has stayed roughly flat.
+3. **2017 is the most reliable year** (8,713 of 8,760 possible hours recorded) and has the **highest average, 3,341 per hour, 5.4% above 2016**. This is the only real sign of growing demand.
