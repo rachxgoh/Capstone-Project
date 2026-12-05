@@ -33,7 +33,7 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 | 2017 | 35,428,156 | +5,933,335 | +20.1% | Increase | 8,713 | 3,341 |
 
 **Observations:**
-1. **The big swings in totals come from missing data, not from changes in traffic.** 2012 only starts in October, and the sensor was offline from Aug 2014 to Jun 2015. That is why 2014 and 2015 look low and 2013 and 2016 look like huge jumps. The yearly total mostly reflects how many hours were recorded.
+1. **The big swings in totals come from missing data, not from changes in traffic.** 2012 only starts in October, and the sensor was offline from Aug 2014 to Jun 2015. That is why volume in 2014 and 2015 look low and 2013 but 2016 look like huge spikes. The yearly total mostly reflects how many hours were recorded.
 2. **Average traffic per hour has been very stable,** at about 3,170–3,340 vehicles every year. Demand on this road has stayed roughly flat.
 3. **2017 is the most reliable year** (8,713 of 8,760 possible hours recorded) and has the **highest average, 3,341 per hour, 5.4% above 2016**. This is the only real sign of growing demand.
 
@@ -53,7 +53,7 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 - **New Year's Day** was 3.0 °C warmer in 2017 than in 2016. There is no data for 2015.
 - **Labor Day** cooled slightly from 2015 to 2016 (−0.6 °C), then dropped sharply in 2017 (−4.1 °C), making it the coolest of the three.
 
-**Is this relevant to traffic?** Not much. Holiday traffic (about 1,800–2,500 vehicles per hour) is **31–46% lower than a normal weekday** in the same month (about 3,200–3,700), whatever the temperature. Labor Day 2017 was the coolest yet had the *highest* holiday traffic, which is the opposite of what we would expect if temperature were driving it. **The holiday itself drives traffic, not the weather.** The holiday label only appears on the midnight row, so whole calendar days were used for this comparison.
+**Is this relevant to traffic?** Not much. Holiday traffic (about 1,800–2,500 vehicles per hour) is 31–46% lower than a normal weekday in the same month (about 3,200–3,700), whatever the temperature. Labor Day 2017 was the coolest yet had the highest holiday traffic, which is the opposite of what we would expect if temperature were driving it. The holiday itself drives traffic, not the weather.
 
 ---
 
