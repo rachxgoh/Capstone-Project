@@ -74,3 +74,10 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 - **A typical hour carries about 3,300 vehicles.** The mean is slightly *below* the median because many quiet overnight hours (fewer than 1,000 vehicles) pull the average down.
 - **Traffic is very variable.** The standard deviation is about 61% of the mean. This is not random noise: traffic swings between near-empty nights and rush-hour peaks every day.
 - **The range of 0 to 7,280 is inflated by errors.** Zero readings come from the 23–24 Jul 2016 outage or closure. In normal operation, traffic runs from about 200 to 7,300.
+
+### 2.2 Correlation: temperature vs traffic volume
+**Pearson r = 0.13** (0.13 with or without the ten 0 K errors). r² = 0.018. p < 0.001.
+
+- **Direction:** positive. Warmer hours tend to have slightly more traffic.
+- **Strength:** **very weak.** Temperature explains under 2% of the differences in traffic. With 48,000 rows the result is statistically significant, but it has little practical value.
+- **Why this is not cause and effect:** warm hours tend to happen during the day and in summer, which is also when people are commuting and travelling. Time of day is linked to both temperature and traffic, so it is a hidden third factor (a confounder). Seasons, school holidays and events such as the State Fair have the same effect. Warmth doesn't make people drive. Working hours do. To show cause and effect, we would need to control for hour, day of week and season, which is a job for Part 3.

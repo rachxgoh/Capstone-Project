@@ -140,3 +140,20 @@ SELECT n,
        ROUND(SQRT((sum_sq - n * mean * mean) / (n - 1)), 2)    AS std_dev_sample,
        min_v, max_v, max_v - min_v                             AS range
 FROM s, med;
+
+-- ---------------------------------------------------------------------
+-- TASK 2.2  Pearson correlation: temperature vs traffic volume
+-- r = (nΣxy − ΣxΣy) / √[(nΣx² − (Σx)²)(nΣy² − (Σy)²)]
+-- ---------------------------------------------------------------------
+SELECT '--- 2.2 Correlation ---' AS section;
+SELECT 'All rows' AS sample, COUNT(*) AS n,
+       ROUND((COUNT(*)*SUM(temp*traffic_volume) - SUM(temp)*SUM(traffic_volume)) /
+             SQRT((COUNT(*)*SUM(temp*temp) - SUM(temp)*SUM(temp)) *
+                  (COUNT(*)*SUM(traffic_volume*1.0*traffic_volume) - SUM(traffic_volume)*1.0*SUM(traffic_volume))), 4) AS pearson_r
+FROM traffic
+UNION ALL
+SELECT 'Excluding 0 K errors', COUNT(*),
+       ROUND((COUNT(*)*SUM(temp*traffic_volume) - SUM(temp)*SUM(traffic_volume)) /
+             SQRT((COUNT(*)*SUM(temp*temp) - SUM(temp)*SUM(temp)) *
+                  (COUNT(*)*SUM(traffic_volume*1.0*traffic_volume) - SUM(traffic_volume)*1.0*SUM(traffic_volume))), 4)
+FROM traffic WHERE temp > 0;

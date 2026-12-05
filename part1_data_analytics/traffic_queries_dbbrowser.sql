@@ -137,3 +137,31 @@ FROM s, med;
 -- 3) Traffic is extremely variable: the standard deviation (about 2,000) is 61% of the mean, which is very high. Traffic isn't steady around 3,300. It swings between near-empty nights and rush hours of 5,000–7,000.
 -- It follows a daily pattern: about 380 vehicles at 3 am and about 5,800 at 4 pm. A single average hides this, so the city should plan around peak hours, not daily averages.
 -- 4) The range is inflated by errors: the minimum of 0 is unrealistic for a major interstate. These zero readings come mainly from 23–24 July 2016, when traffic dropped to almost nothing (likely a road closure or sensor fault). Normal traffic ranges from roughly 200 to 7,280. The range is therefore sensitive to outliers and should be read with care.
+
+-- ---------------------------------------------------------------------
+-- TASK 2.2  Pearson correlation: temperature vs traffic volume
+-- r = (nΣxy − ΣxΣy) / √[(nΣx² − (Σx)²)(nΣy² − (Σy)²)]
+-- ---------------------------------------------------------------------
+SELECT 'All rows' AS sample, COUNT(*) AS n,
+       ROUND((COUNT(*)*SUM(temp*traffic_volume) - SUM(temp)*SUM(traffic_volume)) /
+             SQRT((COUNT(*)*SUM(temp*temp) - SUM(temp)*SUM(temp)) *
+                  (COUNT(*)*SUM(traffic_volume*1.0*traffic_volume) - SUM(traffic_volume)*1.0*SUM(traffic_volume))), 4) AS pearson_r
+FROM traffic
+UNION ALL
+SELECT 'Excluding 0 K errors', COUNT(*),
+       ROUND((COUNT(*)*SUM(temp*traffic_volume) - SUM(temp)*SUM(traffic_volume)) /
+             SQRT((COUNT(*)*SUM(temp*temp) - SUM(temp)*SUM(temp)) *
+                  (COUNT(*)*SUM(traffic_volume*1.0*traffic_volume) - SUM(traffic_volume)*1.0*SUM(traffic_volume))), 4)
+FROM traffic WHERE temp > 0;
+
+-- Interpret the direction and strength of the relationship:
+-- r² = 0.13² ≈ 0.017, so temperature explains only about 1.7% of the variation in traffic.
+-- Direction: Positive. As temperature goes up, traffic tends to go up slightly. Warmer hours are, on average, a little busier than colder hours.
+-- Strength: Very weak. At 0.13, temperature explains under 2% of the differences in traffic.
+
+-- Explain why correlation does not necessarily imply causation:
+-- Correlation only shows that two things move together, not that one causes the other.
+-- Here, a third factor affects both temperature and traffic: time of day.
+-- Daytime is warmer than night.
+-- Daytime is also busier, because people commute and travel during the day.
+-- So warm hours look busier because they're daytime hours, not because warmth makes people drive. Season works the same way.
