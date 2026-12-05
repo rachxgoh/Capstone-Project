@@ -68,7 +68,6 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 | Standard deviation | **1,986.86** |
 | Variance | **3,947,615.32** |
 | Range | **7,280** (min 0, max 7,280) |
-| Middle 50% (IQR) | 1,193 – 4,933 |
 
 **What these numbers tell us:**
 - **A typical hour carries about 3,300 vehicles.** The mean is slightly *below* the median because many quiet overnight hours (fewer than 1,000 vehicles) pull the average down.
