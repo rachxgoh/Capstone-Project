@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets – never commit these
+.env
+*.env
+
+# Note: log files (e.g. pipeline.log) are NOT ignored – the course wants them submitted.
