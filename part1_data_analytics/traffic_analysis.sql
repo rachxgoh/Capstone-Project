@@ -157,3 +157,12 @@ SELECT 'Excluding 0 K errors', COUNT(*),
              SQRT((COUNT(*)*SUM(temp*temp) - SUM(temp)*SUM(temp)) *
                   (COUNT(*)*SUM(traffic_volume*1.0*traffic_volume) - SUM(traffic_volume)*1.0*SUM(traffic_volume))), 4)
 FROM traffic WHERE temp > 0;
+
+-- ---------------------------------------------------------------------
+-- TASK 3.1  Basic probability (congestion = volume > 5,500)
+-- ---------------------------------------------------------------------
+SELECT '--- 3.1 Basic probability ---' AS section;
+SELECT ROUND(AVG(traffic_volume > 5500), 4)                            AS p_congestion,
+       ROUND(AVG(weather_main = 'Clear'), 4)                           AS p_clear,
+       ROUND(AVG(traffic_volume > 5500 AND weather_main = 'Clear'), 4) AS p_cong_and_clear
+FROM traffic;

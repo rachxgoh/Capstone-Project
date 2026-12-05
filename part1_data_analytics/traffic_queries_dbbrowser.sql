@@ -165,3 +165,11 @@ FROM traffic WHERE temp > 0;
 -- Daytime is warmer than night.
 -- Daytime is also busier, because people commute and travel during the day.
 -- So warm hours look busier because they're daytime hours, not because warmth makes people drive. Season works the same way.
+
+-- ---------------------------------------------------------------------
+-- TASK 3.1  Basic probability (congestion = volume > 5,500)
+-- ---------------------------------------------------------------------
+SELECT ROUND(AVG(traffic_volume > 5500), 4)                            AS p_congestion,
+       ROUND(AVG(weather_main = 'Clear'), 4)                           AS p_clear,
+       ROUND(AVG(traffic_volume > 5500 AND weather_main = 'Clear'), 4) AS p_cong_and_clear
+FROM traffic;

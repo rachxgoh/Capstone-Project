@@ -81,3 +81,15 @@ The CSV was loaded into a typed SQLite table (`traffic`) in `traffic.db`.
 - **Direction:** positive. Warmer hours tend to have slightly more traffic.
 - **Strength:** **very weak.** Temperature explains under 2% of the differences in traffic. With 48,000 rows the result is statistically significant, but it has little practical value.
 - **Why this is not cause and effect:** warm hours tend to happen during the day and in summer, which is also when people are commuting and travelling. Time of day is linked to both temperature and traffic, so it is a hidden third factor (a confounder). Seasons, school holidays and events such as the State Fair have the same effect. Warmth doesn't make people drive. Working hours do. To show cause and effect, we would need to control for hour, day of week and season, which is a job for Part 3.
+
+---
+
+## Task 3: Probability and congestion (congestion = more than 5,500 vehicles)
+
+### 3.1 Basic probability
+
+| Probability | Value |
+|---|---|
+| P(Congestion) | **0.1473** |
+| P(Clear weather) | **0.2778** |
+| P(Congestion AND Clear) | **0.0366** |
