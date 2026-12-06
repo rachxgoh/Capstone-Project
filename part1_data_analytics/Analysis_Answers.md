@@ -1,6 +1,6 @@
-# Part 1 – Statistical and Probability Analysis (Tasks 1–3)
+# Part 1 – Statistical and Probability Analysis (Tasks 1–4)
 
-All figures come from `traffic_analysis.sql` (SQLite). The raw query output is in `sql_output.txt`.
+Figures for Tasks 1–3 come from `traffic_analysis.sql` (SQLite). The raw query output is in `sql_output.txt`. Task 4 figures come from the Power BI dashboard and match `stats_output.txt`.
 
 ---
 
@@ -140,3 +140,53 @@ The real drivers are time and day:
 - Weekdays are congested 20.4% of the time, compared with 0.4% at weekends.
 
 Weather should be treated as a minor adjustment, not a main predictor.
+
+---
+
+## Task 4: Power BI traffic intelligence dashboard
+
+### 4.1 Data quality and preparation
+
+| Check | Result |
+|---|---|
+| Rows × columns | **48,204 rows × 9 columns** (raw). 14 columns after adding Hour, Temp_C, Traffic Category, Year and Date. |
+| Null/missing values | **No empty cells** in any column. `holiday` says "None" in 48,143 rows, which means "not a holiday", not missing data. Two kinds of impossible values were treated as missing: **10 rows** with `temp` = 0 K (sensor error) and **1 row** with `rain_1h` = 9,831 mm. |
+| Data types | Text: holiday, weather_main, weather_description. Decimal: temp, rain_1h, snow_1h. Whole number: clouds_all, traffic_volume. Date/Time: date_time. |
+
+**New columns:**
+- **Hour** was extracted from date_time.
+- **Temp_C** = temp − 273.15. The 10 readings at 0 K were blanked.
+- **Traffic Category:** Low below 4,500, Medium 4,500–5,500, High above 5,500. The split is 64.8% Low, 20.5% Medium, 14.7% High.
+
+### 4.2 Dashboard analysis
+
+**A. Daily traffic trends (2015–2017)**
+- Traffic follows a weekly zig-zag: high on weekdays and low at weekends, with dips on holidays.
+- 2015 starts on 11 June 2015 because of the data gap.
+- Traffic drops to near zero on 23–24 Jul 2016, likely a road closure or sensor outage.
+
+**B. Average traffic by hour (2017)**
+- There are two rush-hour peaks:
+  - **Morning:** 07:00, about 4,880.
+  - **Evening:** 16:00, about 5,798. This is above the 5,500 congestion line.
+- The quietest hour is 03:00, about 382.
+
+**C. Weather impact**
+
+| Question | Answer |
+|---|---|
+| Highest average traffic | **Clouds, 3,618** |
+| Lowest average traffic | **Squall, 2,062** |
+| Difference | **1,557** |
+
+Squall covers only 4 hours, so its value is unreliable. Among weather types with at least 100 hours, the lowest is **Fog, 2,704**, a difference of **915**.
+
+**D. Temperature and traffic**
+- **Visible relationship:** only a weak positive one (r = 0.13). Every temperature has both low traffic (night) and high traffic (rush hour).
+- **Higher-traffic temperature range:** average traffic is highest between **25 and 35 °C**: 4,404 vehicles/hour at 25–30 °C and 4,781 at 30–35 °C.
+  - Between −20 and 20 °C it stays fairly flat, at about 2,960–3,290.
+  - Below −25 °C it falls to 1,910.
+  - Warm hours are mostly daytime hours, so part of this is a time-of-day effect.
+- **Notable outliers:**
+  - 10 readings at 0 K (−273 °C). These were removed during data preparation.
+  - A cluster of near-zero traffic on 23–24 Jul 2016.
