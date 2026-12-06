@@ -6,6 +6,8 @@ How to run:
     1. load the raw CSV
     2. validate the schema (expected columns)
     3. clean the data (one step and one log message per cleaning rule)
+    4. feature engineering       -> feature_engineering.py
+    5. save the cleaned + featured dataset for Part 3
 
 Run from anywhere:
     python pipeline.py            # normal run (INFO and above)
@@ -23,12 +25,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import feature_engineering
+
 logger = logging.getLogger(__name__)
 
 # Settings
 BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent
 RAW_CSV = BASE_DIR.parent / "part1_data_analytics" / "Metro_Interstate_Traffic_Volume.csv"
+OUTPUT_CSV = BASE_DIR / "data" / "traffic_clean_features.csv"
 LOG_FILE = BASE_DIR / "pipeline.log"
 
 EXPECTED_COLUMNS = [
@@ -73,7 +78,7 @@ def setup_logging(debug: bool = False) -> None:
     file_handler = logging.FileHandler(LOG_FILE, mode="w", encoding="utf-8")
     file_handler.setFormatter(formatter)
 
-    for name in (__name__,):
+    for name in (__name__, feature_engineering.__name__):
         module_logger = logging.getLogger(name)
         module_logger.setLevel(level)
         module_logger.handlers.clear()
@@ -327,6 +332,17 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# Stage 5: save
+def save_dataset(df: pd.DataFrame, path: Path) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(path, index=False)
+    except OSError as err:
+        raise PipelineError(f"Could not write output file: {short_path(path)}") from err
+    logger.info("Saved cleaned and featured dataset to %s (%d rows, %d columns)",
+                short_path(path), df.shape[0], df.shape[1])
+
+
 # Main
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the Part 2 traffic data pipeline.")
@@ -344,7 +360,9 @@ def main() -> int:
     try:
         raw = load_raw_data(args.input)
         validate_schema(raw)
-        clean_data(raw)
+        clean = clean_data(raw)
+        featured = feature_engineering.build_features(clean)
+        save_dataset(featured, OUTPUT_CSV)
     except PipelineError:
         logger.error("Pipeline stopped: it could not complete", exc_info=True)
         return 1
