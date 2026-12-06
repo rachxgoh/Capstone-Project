@@ -15,7 +15,7 @@ capstone_part2/
 │   ├── traffic_app.py        ← Task 4: command-line app (lookup / peak / compare)
 │   └── app.log               ← sample log from the app
 ├── figures/                  ← generated charts (3 PNGs)
-├── data/
+├── data/                     ← created by pipeline.py (not stored in the repo)
 │   └── traffic_clean_features.csv  ← cleaned + featured dataset (input for Part 3)
 ├── pipeline.log              ← sample log from a full pipeline run
 ├── REPORT.md                 ← 1–2 page methodology and findings report
