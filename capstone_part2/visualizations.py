@@ -1,8 +1,10 @@
 """
 Part 2 – Task 3: Matplotlib visualisations of traffic patterns.
 
-One figure, saved to figures/:
+Two figures, saved to figures/:
     1. fig1_hourly_weekday_vs_weekend.png – average traffic by hour, weekday vs weekend
+    2. fig2_traffic_distribution.png     – distribution of hourly traffic with the
+                                            quartile cut-offs used for congestion_category
 """
 
 import logging
@@ -13,6 +15,8 @@ import matplotlib
 matplotlib.use("Agg")  # draw to files only, no window needed
 import matplotlib.pyplot as plt
 import pandas as pd
+
+from feature_engineering import CONGESTION_LABELS
 
 logger = logging.getLogger(__name__)
 
@@ -74,12 +78,42 @@ def plot_hourly_weekday_vs_weekend(df: pd.DataFrame, out_dir: Path) -> Path:
     return path
 
 
+def plot_traffic_distribution(df: pd.DataFrame, out_dir: Path) -> Path:
+    """Figure 2: histogram of hourly traffic, with the quartile cut-offs."""
+    volume = df["traffic_volume"]
+    quartiles = volume.quantile([0.25, 0.5, 0.75])
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.hist(volume, bins=60, color=BLUE, edgecolor="white", linewidth=0.5)
+    for q, value in quartiles.items():
+        ax.axvline(value, color=TEXT, linestyle="--", linewidth=1)
+        ax.annotate(f"Q{int(q * 4)} = {value:,.1f}", xy=(value, ax.get_ylim()[1]),
+                    xytext=(4, -14), textcoords="offset points", fontsize=9, color=TEXT)
+
+    # Name the four congestion bands between the cut-offs.
+    edges = [volume.min(), *quartiles.values, volume.max()]
+    for label, left, right in zip(CONGESTION_LABELS, edges[:-1], edges[1:]):
+        ax.text((left + right) / 2, ax.get_ylim()[1] * 0.80, label, ha="center",
+                fontsize=10, color=MUTED, fontweight="bold")
+
+    ax.set_title("Distribution of hourly traffic volume with congestion-category cut-offs",
+                 color=TEXT, loc="left")
+    ax.set_xlabel("Vehicles per hour", color=TEXT)
+    ax.set_ylabel("Number of hours", color=TEXT)
+    _style_axes(ax)
+
+    path = out_dir / "fig2_traffic_distribution.png"
+    _save(fig, path)
+    return path
+
+
 def create_all_figures(df: pd.DataFrame, out_dir: Path) -> list:
     """Create every figure and return the saved file paths."""
     out_dir.mkdir(parents=True, exist_ok=True)
     logger.info("Creating figures in %s/", out_dir.name)
     paths = [
         plot_hourly_weekday_vs_weekend(df, out_dir),
+        plot_traffic_distribution(df, out_dir),
     ]
     logger.info("All %d figures saved", len(paths))
     return paths
