@@ -22,6 +22,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -162,6 +163,30 @@ def split_by_time(df: pd.DataFrame):
     return train, test, production
 
 
+def weather_group(weather_main: pd.Series) -> pd.Series:
+    """Group the 11 weather types into 5 easy-to-read groups."""
+    groups = {"Clear": "Clear", "Clouds": "Cloudy",
+              "Rain": "Rain/Drizzle", "Drizzle": "Rain/Drizzle",
+              "Snow": "Snow", "Thunderstorm": "Storm", "Squall": "Storm",
+              "Mist": "Low visibility", "Fog": "Low visibility",
+              "Haze": "Low visibility", "Smoke": "Low visibility"}
+    return weather_main.map(groups)
+
+
+def time_of_day(hour: pd.Series) -> pd.Series:
+    """Group the 24 hours into 5 periods of the day."""
+    bins = [-1, 5, 9, 14, 18, 23]
+    labels = ["Night (0-5)", "Morning peak (6-9)", "Midday (10-14)",
+              "Afternoon peak (15-18)", "Evening (19-23)"]
+    return pd.cut(hour, bins=bins, labels=labels).astype(str)
+
+
+def day_type(df: pd.DataFrame) -> pd.Series:
+    """Holiday, Weekend or Weekday for each row."""
+    return np.where(df["is_holiday"] == 1, "Holiday",
+                    np.where(df["is_weekend"] == 1, "Weekend", "Weekday"))
+
+
 CLASSIFIER_NAME = "high_risk_classifier"
 REGRESSOR_NAME = "traffic_volume_regressor"
 # Gradient boosting models are saved with skops; this is the one sklearn type it
@@ -271,6 +296,40 @@ def save_model_versions() -> pd.DataFrame:
     return versions
 
 
+def error_breakdown(classifier, regressor, test) -> pd.DataFrame:
+    """Test-set errors per weather group, day type and time of day (for Task 7)."""
+    test = test.copy()
+    test["weather_group"] = weather_group(test["weather_main"])
+    test["day_type"] = day_type(test)
+    test["time_of_day"] = time_of_day(test["hour"])
+    test["pred_volume"] = regressor.predict(test[FEATURES])
+    test["pred_risk"] = classifier.predict(test[FEATURES])
+
+    rows = []
+    for group_col in ("weather_group", "day_type", "time_of_day"):
+        for value, part in test.groupby(group_col):
+            positives = int(part["high_risk"].sum())
+            mae = mean_absolute_error(part["traffic_volume"], part["pred_volume"])
+            rows.append({
+                "group_by": group_col, "group": value, "rows": len(part),
+                "mean_volume": round(part["traffic_volume"].mean(), 1),
+                "regression_mae": round(mae, 1),
+                "mae_pct_of_mean": round(100 * mae / part["traffic_volume"].mean(), 1),
+                "high_risk_rows": positives,
+                "classifier_recall": (round(recall_score(part["high_risk"], part["pred_risk"]), 3)
+                                      if positives else None),
+                "classifier_false_alarm_rate": round(
+                    ((part["pred_risk"] == 1) & (part["high_risk"] == 0)).sum()
+                    / max((part["high_risk"] == 0).sum(), 1), 3),
+            })
+    breakdown = pd.DataFrame(rows)
+    path = RESULTS_DIR / "error_by_group.csv"
+    breakdown.to_csv(path, index=False)
+    logger.info("Saved test-set error breakdown (%d groups) to %s",
+                len(breakdown), short_path(path))
+    return breakdown
+
+
 def main() -> int:
     setup_logging("supervised_models.log")
     logger.info("Supervised models started")
@@ -284,25 +343,29 @@ def main() -> int:
     logger.info("high_risk rate: train %.1f%%, test %.1f%%",
                 100 * train["high_risk"].mean(), 100 * test["high_risk"].mean())
 
-    results = []
+    results, fitted = [], {}
     mlflow.set_experiment("part3_classification_high_risk")
     for name, model in classification_models().items():
         results.append(train_and_track("classification", name, model, train, test,
                                        "high_risk", CLASSIFIER_NAME))
+        fitted[("classification", name)] = model
 
     mlflow.set_experiment("part3_regression_traffic_volume")
     for name, model in regression_models().items():
         results.append(train_and_track("regression", name, model, train, test,
                                        "traffic_volume", REGRESSOR_NAME))
+        fitted[("regression", name)] = model
 
-    set_champion(results, CLASSIFIER_NAME, "f1", higher_is_better=True)
-    set_champion(results, REGRESSOR_NAME, "mae", higher_is_better=False)
+    best_clf = set_champion(results, CLASSIFIER_NAME, "f1", higher_is_better=True)
+    best_reg = set_champion(results, REGRESSOR_NAME, "mae", higher_is_better=False)
 
     metrics_path = RESULTS_DIR / "supervised_metrics.csv"
     pd.DataFrame(results).round(4).to_csv(metrics_path, index=False)
     logger.info("Saved model comparison to %s", short_path(metrics_path))
 
     save_model_versions()
+    error_breakdown(fitted[("classification", best_clf["model"])],
+                    fitted[("regression", best_reg["model"])], test)
     logger.info("Supervised models finished")
     return 0
 
