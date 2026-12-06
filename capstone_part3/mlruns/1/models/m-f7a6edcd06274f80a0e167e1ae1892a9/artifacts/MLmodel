@@ -1,0 +1,54 @@
+artifact_path: /Users/rachxgoh/Desktop/Jupyter/smart-city-traffic-capstone/capstone_part3/mlruns/1/models/m-f7a6edcd06274f80a0e167e1ae1892a9/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.13.9
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-f7a6edcd06274f80a0e167e1ae1892a9
+model_size_bytes: 37123
+model_uuid: m-f7a6edcd06274f80a0e167e1ae1892a9
+prompts: null
+run_id: 588e98ce58f84ccd84449a3664445ba0
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "hour", "required": true}, {"type": "double",
+    "name": "day_of_week", "required": true}, {"type": "double", "name": "is_weekend",
+    "required": true}, {"type": "double", "name": "hour_sin", "required": true}, {"type":
+    "double", "name": "hour_cos", "required": true}, {"type": "double", "name": "dow_sin",
+    "required": true}, {"type": "double", "name": "dow_cos", "required": true}, {"type":
+    "double", "name": "is_holiday", "required": true}, {"type": "double", "name":
+    "weather_Clear", "required": true}, {"type": "double", "name": "weather_Clouds",
+    "required": true}, {"type": "double", "name": "weather_Drizzle", "required": true},
+    {"type": "double", "name": "weather_Fog", "required": true}, {"type": "double",
+    "name": "weather_Haze", "required": true}, {"type": "double", "name": "weather_Mist",
+    "required": true}, {"type": "double", "name": "weather_Rain", "required": true},
+    {"type": "double", "name": "weather_Smoke", "required": true}, {"type": "double",
+    "name": "weather_Snow", "required": true}, {"type": "double", "name": "weather_Squall",
+    "required": true}, {"type": "double", "name": "weather_Thunderstorm", "required":
+    true}, {"type": "double", "name": "is_precipitation", "required": true}, {"type":
+    "double", "name": "is_low_visibility", "required": true}, {"type": "double", "name":
+    "is_severe_weather", "required": true}, {"type": "double", "name": "temp", "required":
+    true}, {"type": "double", "name": "clouds_all", "required": true}, {"type": "double",
+    "name": "rain_1h", "required": true}, {"type": "double", "name": "snow_1h", "required":
+    true}]'
+  outputs: '[{"type": "long", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-06 13:09:13.763618'

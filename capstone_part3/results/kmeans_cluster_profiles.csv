@@ -1,0 +1,5 @@
+cluster,rows,mean_volume,share_06_to_19,weekend_share,mean_weather_severity,severe_or_bad_weather_share,high_risk_share,description
+0,14700,1425.185,0.034,0.0,0.481,0.417,0.001,"very low traffic: weekday, night-time, mixed weather"
+1,13406,2535.843,0.57,1.0,0.432,0.377,0.046,"moderate traffic: weekend, all hours, mixed weather"
+2,8457,4970.15,0.964,0.034,1.265,1.0,0.567,"high traffic: weekday, daytime (06-19), rain, snow, storms or low visibility"
+3,11624,5169.729,1.0,0.001,0.0,0.0,0.0,"very high traffic: weekday, daytime (06-19), clear or cloudy weather"

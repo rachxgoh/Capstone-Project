@@ -1,0 +1,5 @@
+task,model,registered_model,version,run_id,fit_seconds,accuracy,precision,recall,f1,roc_auc,mae,r2
+classification,logistic_regression,high_risk_classifier,1,588e98ce58f84ccd84449a3664445ba0,0.11,0.9696,0.8127,0.977,0.8873,0.996,,
+classification,gradient_boosting,high_risk_classifier,2,32b85e306e6b4a82b5de801bc38f65f4,1.0,0.9914,0.955,0.9755,0.9652,0.9993,,
+regression,linear_regression,traffic_volume_regressor,1,a796c03d007a40d5a4af30c58b6efd24,0.02,,,,,,802.6905,0.7267
+regression,gradient_boosting,traffic_volume_regressor,2,20f3966bc1e84fffb337e8f7b761bc39,1.35,,,,,,225.7426,0.9674

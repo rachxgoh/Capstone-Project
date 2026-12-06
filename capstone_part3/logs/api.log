@@ -1,0 +1,6 @@
+2026-12-06 21:10:42 | INFO     | app | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:42 | INFO     | app | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:42 | INFO     | app | API ready: serving traffic_volume_regressor version 2
+2026-12-06 21:10:43 | INFO     | app | Prediction: hour=8, day_of_week=2, holiday=False, weather=Rain, temp_c=12.0 -> 5854 vehicles/hour (Severe)
+2026-12-06 21:10:43 | INFO     | app | Prediction: hour=3, day_of_week=6, holiday=False, weather=Snow, temp_c=-8.0 -> 93 vehicles/hour (Low)
+2026-12-06 21:10:43 | WARNING  | app | Rejected invalid request to /predict: body.hour: Input should be less than or equal to 23

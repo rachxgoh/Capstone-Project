@@ -1,0 +1,3 @@
+model,fit_seconds,mae,r2
+lstm,10.6,196.8874,0.9784
+gradient_boosting_lag_features,1.7,158.6079,0.9843

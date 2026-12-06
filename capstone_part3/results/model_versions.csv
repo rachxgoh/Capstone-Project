@@ -1,0 +1,5 @@
+registered_model,version,algorithm,champion,created,accuracy,precision,recall,f1,roc_auc,fit_seconds,mae,r2
+high_risk_classifier,1,logistic_regression,False,2026-12-06 21:09,0.9696,0.8127,0.977,0.8873,0.996,0.1071,,
+high_risk_classifier,2,gradient_boosting,True,2026-12-06 21:09,0.9914,0.955,0.9755,0.9652,0.9993,0.999,,
+traffic_volume_regressor,1,linear_regression,False,2026-12-06 21:09,,,,,,0.0159,802.6905,0.7267
+traffic_volume_regressor,2,gradient_boosting,True,2026-12-06 21:09,,,,,,1.3527,225.7426,0.9674

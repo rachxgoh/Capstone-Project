@@ -1,0 +1,21 @@
+2026-12-06 21:09:12 | INFO     | supervised_models | Supervised models started
+2026-12-06 21:09:12 | INFO     | supervised_models | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:09:12 | INFO     | supervised_models | congestion_category matches Part 2 (quartiles Q1=1192.5, Q2=3379.0, Q3=4933.0)
+2026-12-06 21:09:12 | INFO     | supervised_models | Added proxy label high_risk: 5438 of 48187 rows (11.3%) are high risk
+2026-12-06 21:09:12 | INFO     | supervised_models | Time-based split: train 29643 rows (to 2016-12-31), test 5332 rows (2017-01-01 to 2017-06-30), production 13212 rows (from 2017-07-01)
+2026-12-06 21:09:12 | INFO     | supervised_models | Common feature set: 26 features: hour, day_of_week, is_weekend, hour_sin, hour_cos, dow_sin, dow_cos, is_holiday, weather_Clear, weather_Clouds, weather_Drizzle, weather_Fog, weather_Haze, weather_Mist, weather_Rain, weather_Smoke, weather_Snow, weather_Squall, weather_Thunderstorm, is_precipitation, is_low_visibility, is_severe_weather, temp, clouds_all, rain_1h, snow_1h
+2026-12-06 21:09:12 | INFO     | supervised_models | high_risk rate: train 10.5%, test 12.2%
+2026-12-06 21:09:20 | INFO     | supervised_models | classification / logistic_regression trained in 0.1 s and saved as high_risk_classifier version 1 (run 588e98ce58f84ccd84449a3664445ba0)
+2026-12-06 21:09:20 | INFO     | supervised_models | classification / logistic_regression test metrics: accuracy=0.9696, precision=0.8127, recall=0.9770, f1=0.8873, roc_auc=0.9960
+2026-12-06 21:09:25 | INFO     | supervised_models | classification / gradient_boosting trained in 1.0 s and saved as high_risk_classifier version 2 (run 32b85e306e6b4a82b5de801bc38f65f4)
+2026-12-06 21:09:25 | INFO     | supervised_models | classification / gradient_boosting test metrics: accuracy=0.9914, precision=0.9550, recall=0.9755, f1=0.9652, roc_auc=0.9993
+2026-12-06 21:09:28 | INFO     | supervised_models | regression / linear_regression trained in 0.0 s and saved as traffic_volume_regressor version 1 (run a796c03d007a40d5a4af30c58b6efd24)
+2026-12-06 21:09:28 | INFO     | supervised_models | regression / linear_regression test metrics: mae=802.6905, r2=0.7267
+2026-12-06 21:09:34 | INFO     | supervised_models | regression / gradient_boosting trained in 1.4 s and saved as traffic_volume_regressor version 2 (run 20f3966bc1e84fffb337e8f7b761bc39)
+2026-12-06 21:09:34 | INFO     | supervised_models | regression / gradient_boosting test metrics: mae=225.7426, r2=0.9674
+2026-12-06 21:09:34 | INFO     | supervised_models | Champion for high_risk_classifier: gradient_boosting (version 2, f1=0.9652)
+2026-12-06 21:09:34 | INFO     | supervised_models | Champion for traffic_volume_regressor: gradient_boosting (version 2, mae=225.7426)
+2026-12-06 21:09:34 | INFO     | supervised_models | Saved model comparison to capstone_part3/results/supervised_metrics.csv
+2026-12-06 21:09:34 | INFO     | supervised_models | Saved 4 model versions to capstone_part3/results/model_versions.csv
+2026-12-06 21:09:34 | INFO     | supervised_models | Saved test-set error breakdown (14 groups) to capstone_part3/results/error_by_group.csv
+2026-12-06 21:09:34 | INFO     | supervised_models | Supervised models finished

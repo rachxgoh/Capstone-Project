@@ -1,0 +1,31 @@
+2026-12-06 21:09:36 | INFO     | unsupervised | Unsupervised learning started
+2026-12-06 21:09:36 | INFO     | unsupervised | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:09:36 | INFO     | unsupervised | congestion_category matches Part 2 (quartiles Q1=1192.5, Q2=3379.0, Q3=4933.0)
+2026-12-06 21:09:36 | INFO     | unsupervised | Added proxy label high_risk: 5438 of 48187 rows (11.3%) are high risk
+2026-12-06 21:09:37 | INFO     | unsupervised | k=2: inertia=167966.0, silhouette=0.2959
+2026-12-06 21:09:38 | INFO     | unsupervised | k=3: inertia=133712.5, silhouette=0.3239
+2026-12-06 21:09:38 | INFO     | unsupervised | k=4: inertia=116533.3, silhouette=0.2968
+2026-12-06 21:09:39 | INFO     | unsupervised | k=5: inertia=97867.9, silhouette=0.3213
+2026-12-06 21:09:40 | INFO     | unsupervised | k=6: inertia=84767.5, silhouette=0.3397
+2026-12-06 21:09:41 | INFO     | unsupervised | k=7: inertia=74953.5, silhouette=0.3329
+2026-12-06 21:09:42 | INFO     | unsupervised | k=8: inertia=67702.6, silhouette=0.3620
+2026-12-06 21:09:42 | INFO     | unsupervised | Saved figure capstone_part3/figures/kmeans_choose_k.png
+2026-12-06 21:09:43 | INFO     | unsupervised | K-means fitted with k=4 on 48187 rows using hour_sin, hour_cos, is_weekend, weather_severity, traffic_volume
+2026-12-06 21:09:43 | INFO     | unsupervised | Cluster 0 (14700 rows, mean volume 1425): very low traffic: weekday, night-time, mixed weather
+2026-12-06 21:09:43 | INFO     | unsupervised | Cluster 1 (13406 rows, mean volume 2536): moderate traffic: weekend, all hours, mixed weather
+2026-12-06 21:09:43 | INFO     | unsupervised | Cluster 2 (8457 rows, mean volume 4970): high traffic: weekday, daytime (06-19), rain, snow, storms or low visibility
+2026-12-06 21:09:43 | INFO     | unsupervised | Cluster 3 (11624 rows, mean volume 5170): very high traffic: weekday, daytime (06-19), clear or cloudy weather
+2026-12-06 21:09:43 | INFO     | unsupervised | Saved cluster profiles to capstone_part3/results/kmeans_cluster_profiles.csv
+2026-12-06 21:09:43 | INFO     | unsupervised | Apriori found 243 frequent itemsets and 216 rules (support >= 0.01, confidence >= 0.50)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekend AND time=Night (0-5) AND weather=Low visibility THEN congestion=Low (support=0.0143, confidence=0.913, lift=3.65)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekend AND time=Night (0-5) THEN congestion=Low (support=0.0644, confidence=0.886, lift=3.54)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekend AND time=Night (0-5) AND weather=Cloudy THEN congestion=Low (support=0.0138, confidence=0.884, lift=3.54)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekday AND time=Morning peak (6-9) AND weather=Rain/Drizzle THEN congestion=Severe (support=0.0170, confidence=0.883, lift=3.54)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekday AND time=Morning peak (6-9) AND weather=Clear THEN congestion=Severe (support=0.0242, confidence=0.876, lift=3.51)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekend AND time=Afternoon peak (15-18) AND weather=Cloudy THEN congestion=High (support=0.0161, confidence=0.872, lift=3.48)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF time=Night (0-5) AND weather=Snow THEN congestion=Low (support=0.0134, confidence=0.870, lift=3.48)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekend AND time=Night (0-5) AND weather=Clear THEN congestion=Low (support=0.0220, confidence=0.863, lift=3.45)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF day=Weekend AND time=Afternoon peak (15-18) AND weather=Clear THEN congestion=High (support=0.0101, confidence=0.859, lift=3.43)
+2026-12-06 21:09:43 | INFO     | unsupervised | Rule: IF time=Night (0-5) AND weather=Cloudy THEN congestion=Low (support=0.0492, confidence=0.853, lift=3.41)
+2026-12-06 21:09:43 | INFO     | unsupervised | Saved top 10 rules by lift to capstone_part3/results/association_rules_top.csv
+2026-12-06 21:09:43 | INFO     | unsupervised | Unsupervised learning finished

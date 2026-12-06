@@ -1,0 +1,15 @@
+group_by,group,rows,mean_volume,regression_mae,mae_pct_of_mean,high_risk_rows,classifier_recall,classifier_false_alarm_rate
+weather_group,Clear,1596,3132.7,214.9,6.9,0,,0.0
+weather_group,Cloudy,1433,3784.5,245.0,6.5,0,,0.0
+weather_group,Low visibility,936,3207.5,238.4,7.4,471,0.979,0.041
+weather_group,Rain/Drizzle,959,3209.9,177.5,5.5,0,,0.0
+weather_group,Snow,294,2915.7,318.6,10.9,133,0.97,0.05
+weather_group,Storm,114,3067.6,197.3,6.4,49,0.959,0.046
+day_type,Holiday,132,2615.4,515.9,19.7,33,1.0,0.061
+day_type,Weekday,3736,3585.9,201.6,5.6,538,0.987,0.005
+day_type,Weekend,1464,2710.5,261.1,9.6,82,0.89,0.006
+time_of_day,Afternoon peak (15-18),855,5217.4,278.7,5.3,165,0.988,0.007
+time_of_day,Evening (19-23),1115,2560.8,276.7,10.8,18,0.333,0.008
+time_of_day,Midday (10-14),1085,4648.5,223.4,4.8,241,0.996,0.013
+time_of_day,Morning peak (6-9),904,4620.1,305.2,6.6,229,0.996,0.007
+time_of_day,Night (0-5),1373,855.2,100.9,11.8,0,,0.0

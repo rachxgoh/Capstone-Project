@@ -1,0 +1,31 @@
+2026-12-06 21:09:47 | INFO     | deep_learning | Deep learning started
+2026-12-06 21:09:47 | INFO     | deep_learning | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:09:47 | WARNING  | deep_learning | Dropped 7612 repeated-timestamp row(s) to get one row per hour for the sequence model (reason: same hour listed once per weather condition)
+2026-12-06 21:09:47 | INFO     | deep_learning | Built 28871 windows of 24 consecutive hours (11680 skipped because of gaps)
+2026-12-06 21:09:47 | INFO     | deep_learning | Windows: 14388 train (target before 2017-01-01), 4106 test (to 2017-07-01)
+2026-12-06 21:09:49 | INFO     | deep_learning | Epoch  1/15: train loss 0.5550, validation loss 0.1902
+2026-12-06 21:09:49 | INFO     | deep_learning | Epoch  2/15: train loss 0.1632, validation loss 0.1250
+2026-12-06 21:09:50 | INFO     | deep_learning | Epoch  3/15: train loss 0.1030, validation loss 0.0912
+2026-12-06 21:09:51 | INFO     | deep_learning | Epoch  4/15: train loss 0.0711, validation loss 0.0611
+2026-12-06 21:09:52 | INFO     | deep_learning | Epoch  5/15: train loss 0.0484, validation loss 0.0460
+2026-12-06 21:09:52 | INFO     | deep_learning | Epoch  6/15: train loss 0.0376, validation loss 0.0410
+2026-12-06 21:09:53 | INFO     | deep_learning | Epoch  7/15: train loss 0.0320, validation loss 0.0372
+2026-12-06 21:09:53 | INFO     | deep_learning | Epoch  8/15: train loss 0.0302, validation loss 0.0366
+2026-12-06 21:09:54 | INFO     | deep_learning | Epoch  9/15: train loss 0.0278, validation loss 0.0354
+2026-12-06 21:09:55 | INFO     | deep_learning | Epoch 10/15: train loss 0.0259, validation loss 0.0354
+2026-12-06 21:09:55 | INFO     | deep_learning | Epoch 11/15: train loss 0.0246, validation loss 0.0333
+2026-12-06 21:09:56 | INFO     | deep_learning | Epoch 12/15: train loss 0.0235, validation loss 0.0291
+2026-12-06 21:09:57 | INFO     | deep_learning | Epoch 13/15: train loss 0.0232, validation loss 0.0290
+2026-12-06 21:09:57 | INFO     | deep_learning | Epoch 14/15: train loss 0.0220, validation loss 0.0289
+2026-12-06 21:09:58 | INFO     | deep_learning | Epoch 15/15: train loss 0.0217, validation loss 0.0302
+2026-12-06 21:10:03 | INFO     | deep_learning | LSTM trained in 10.6 s (run d329b923d11f477e96db62a3297bd3f0); test MAE=196.9, R2=0.9784
+2026-12-06 21:10:03 | INFO     | deep_learning | Saved figure capstone_part3/figures/lstm_test_week.png
+2026-12-06 21:10:11 | INFO     | deep_learning | Gradient boosting (lag features) trained in 1.7 s (run 0d1785d9e7ca49dd9f05df1d53998049); test MAE=158.6, R2=0.9843
+2026-12-06 21:10:11 | INFO     | deep_learning | SHAP: volume_1h_ago has mean |SHAP| = 1596.6 vehicles
+2026-12-06 21:10:11 | INFO     | deep_learning | SHAP: hour_cos_last_hour has mean |SHAP| = 229.8 vehicles
+2026-12-06 21:10:11 | INFO     | deep_learning | SHAP: hour_sin_last_hour has mean |SHAP| = 194.9 vehicles
+2026-12-06 21:10:11 | INFO     | deep_learning | SHAP: volume_24h_ago has mean |SHAP| = 98.7 vehicles
+2026-12-06 21:10:11 | INFO     | deep_learning | SHAP: volume_2h_ago has mean |SHAP| = 90.2 vehicles
+2026-12-06 21:10:11 | INFO     | deep_learning | Saved SHAP importance to capstone_part3/results/shap_importance.csv and figure capstone_part3/figures/shap_summary.png
+2026-12-06 21:10:11 | INFO     | deep_learning | Saved LSTM vs tree model comparison to capstone_part3/results/deep_learning_metrics.csv
+2026-12-06 21:10:11 | INFO     | deep_learning | Deep learning finished

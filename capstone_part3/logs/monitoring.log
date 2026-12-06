@@ -1,0 +1,38 @@
+2026-12-06 21:10:14 | INFO     | monitoring | Monitoring simulation started
+2026-12-06 21:10:14 | INFO     | monitoring | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:16 | INFO     | monitoring | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:16 | INFO     | monitoring | Time-based split: train 29643 rows (to 2016-12-31), test 5332 rows (2017-01-01 to 2017-06-30), production 13212 rows (from 2017-07-01)
+2026-12-06 21:10:16 | INFO     | monitoring | Baseline: test MAE = 225.7; alert if a month's MAE > 282.2 or PSI(temp) or PSI(weather_main) > 0.25
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-07 PASS: MAE 233 (1.03x test MAE), PSI(temp) and PSI(weather_main) <= 0.25
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-07 info only: PSI(clouds_all) = 0.97
+2026-12-06 21:10:16 | WARNING  | monitoring | 2017-08 ALERT: feature drift: PSI(temp) = 0.37; feature drift: PSI(weather_main) = 0.34
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-08 info only: PSI(clouds_all) = 1.93
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-09 PASS: MAE 237 (1.05x test MAE), PSI(temp) and PSI(weather_main) <= 0.25
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-09 info only: PSI(clouds_all) = 0.66
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-10 PASS: MAE 237 (1.05x test MAE), PSI(temp) and PSI(weather_main) <= 0.25
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-10 info only: PSI(clouds_all) = 2.04
+2026-12-06 21:10:16 | WARNING  | monitoring | 2017-11 ALERT: error drift: MAE 301 is 1.33x the test MAE; feature drift: PSI(temp) = 0.36
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-11 info only: PSI(clouds_all) = 0.09
+2026-12-06 21:10:16 | WARNING  | monitoring | 2017-12 ALERT: error drift: MAE 357 is 1.58x the test MAE; feature drift: PSI(temp) = 0.43
+2026-12-06 21:10:16 | INFO     | monitoring | 2017-12 info only: PSI(clouds_all) = 0.19
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-01 ALERT: error drift: MAE 342 is 1.51x the test MAE; feature drift: PSI(weather_main) = 0.41
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-01 info only: PSI(clouds_all) = 1.74
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-02 ALERT: error drift: MAE 284 is 1.26x the test MAE; feature drift: PSI(weather_main) = 0.34
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-02 info only: PSI(clouds_all) = 0.32
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-03 ALERT: feature drift: PSI(temp) = 0.60
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-03 info only: PSI(clouds_all) = 0.06
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-04 ALERT: error drift: MAE 412 is 1.83x the test MAE; feature drift: PSI(temp) = 0.63; feature drift: PSI(weather_main) = 0.51
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-04 info only: PSI(clouds_all) = 0.12
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-05 ALERT: feature drift: PSI(temp) = 0.58
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-05 info only: PSI(clouds_all) = 0.31
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-06 ALERT: feature drift: PSI(temp) = 0.37
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-06 info only: PSI(clouds_all) = 3.19
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-07 PASS: MAE 222 (0.98x test MAE), PSI(temp) and PSI(weather_main) <= 0.25
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-07 info only: PSI(clouds_all) = 1.02
+2026-12-06 21:10:16 | WARNING  | monitoring | 2018-08 ALERT: feature drift: PSI(weather_main) = 0.44
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-08 info only: PSI(clouds_all) = 1.69
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-09 PASS: MAE 212 (0.94x test MAE), PSI(temp) and PSI(weather_main) <= 0.25
+2026-12-06 21:10:16 | INFO     | monitoring | 2018-09 info only: PSI(clouds_all) = 0.52
+2026-12-06 21:10:16 | INFO     | monitoring | Saved monitoring report to capstone_part3/results/monitoring_report.csv
+2026-12-06 21:10:16 | INFO     | monitoring | Saved figure capstone_part3/figures/monitoring_dashboard.png
+2026-12-06 21:10:16 | INFO     | monitoring | Monitoring finished: 10 of 15 months ALERT; overall status ALERT / Requires investigation

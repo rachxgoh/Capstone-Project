@@ -1,0 +1,46 @@
+artifact_path: /Users/rachxgoh/Desktop/Jupyter/smart-city-traffic-capstone/capstone_part3/mlruns/3/models/m-0e89ecf93b894addbe4840efe2a8dda9/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.13.9
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-0e89ecf93b894addbe4840efe2a8dda9
+model_size_bytes: 1492966
+model_uuid: m-0e89ecf93b894addbe4840efe2a8dda9
+prompts: null
+run_id: 0d1785d9e7ca49dd9f05df1d53998049
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "volume_1h_ago", "required": true}, {"type":
+    "double", "name": "volume_2h_ago", "required": true}, {"type": "double", "name":
+    "volume_3h_ago", "required": true}, {"type": "double", "name": "volume_24h_ago",
+    "required": true}, {"type": "double", "name": "mean_volume_last_24h", "required":
+    true}, {"type": "double", "name": "hour_sin_last_hour", "required": true}, {"type":
+    "double", "name": "hour_cos_last_hour", "required": true}, {"type": "double",
+    "name": "dow_sin_last_hour", "required": true}, {"type": "double", "name": "dow_cos_last_hour",
+    "required": true}, {"type": "double", "name": "is_holiday_last_hour", "required":
+    true}, {"type": "double", "name": "temp_last_hour", "required": true}, {"type":
+    "double", "name": "is_precipitation_last_hour", "required": true}, {"type": "double",
+    "name": "is_low_visibility_last_hour", "required": true}, {"type": "double", "name":
+    "is_severe_weather_last_hour", "required": true}]'
+  outputs: '[{"type": "double", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-06 13:10:05.306089'

@@ -1,0 +1,16 @@
+2026-12-06 21:10:18 | INFO     | recommender | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:21 | INFO     | recommender | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:21 | INFO     | recommender | Request: day_type=weekday, weather=Clear, hours 07-19, window 1h -> best start 19:00 (predicted 3438, historical 3425), worst start 16:00 (predicted 6388, historical 6364)
+2026-12-06 21:10:22 | INFO     | recommender | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:25 | INFO     | recommender | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:25 | INFO     | recommender | Request: day_type=weekday, weather=Clear, hours 09-15, window 1h -> best start 10:00 (predicted 4548, historical 4504), worst start 15:00 (predicted 5772, historical 5718)
+2026-12-06 21:10:26 | INFO     | recommender | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:29 | INFO     | recommender | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:29 | INFO     | recommender | Request: day_type=weekend, weather=Snow, hours 07-19, window 1h -> best start 07:00 (predicted 1257, historical 1473), worst start 13:00 (predicted 4068, historical 4144)
+2026-12-06 21:10:31 | INFO     | recommender | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:34 | INFO     | recommender | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:34 | INFO     | recommender | Request: day_type=weekday, weather=Rain, hours 07-19, window 2h -> best start 19:00 (predicted 3078, historical 3022), worst start 16:00 (predicted 6238, historical 6079)
+2026-12-06 21:10:35 | INFO     | recommender | Loaded capstone_part2/data/traffic_clean_features.csv: 48187 rows, 34 columns (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 21:10:38 | INFO     | recommender | Loaded model traffic_volume_regressor version 2 (alias 'champion') from MLflow
+2026-12-06 21:10:38 | WARNING  | recommender | Few historical holiday rows with Cloudy weather (minimum 11 per hour); using all holiday weather for the historical average
+2026-12-06 21:10:38 | INFO     | recommender | Request: day_type=holiday, weather=Clouds, hours 07-19, window 1h -> best start 07:00 (predicted 2677, historical 2948), worst start 14:00 (predicted 4340, historical 4074)

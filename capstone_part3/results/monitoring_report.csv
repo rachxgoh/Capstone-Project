@@ -1,0 +1,16 @@
+month,rows,mae,mae_ratio,psi_temp,psi_clouds_all,psi_weather_main,status,reasons
+2017-07,850,233.1,1.03,0.019,0.969,0.077,PASS / Normal,
+2017-08,960,203.7,0.9,0.368,1.932,0.339,ALERT / Requires investigation,feature drift: PSI(temp) = 0.37; feature drift: PSI(weather_main) = 0.34
+2017-09,804,236.9,1.05,0.081,0.657,0.177,PASS / Normal,
+2017-10,928,236.8,1.05,0.115,2.035,0.16,PASS / Normal,
+2017-11,842,300.8,1.33,0.365,0.092,0.091,ALERT / Requires investigation,error drift: MAE 301 is 1.33x the test MAE; feature drift: PSI(temp) = 0.36
+2017-12,880,357.5,1.58,0.429,0.194,0.237,ALERT / Requires investigation,error drift: MAE 357 is 1.58x the test MAE; feature drift: PSI(temp) = 0.43
+2018-01,884,341.8,1.51,0.106,1.735,0.412,ALERT / Requires investigation,error drift: MAE 342 is 1.51x the test MAE; feature drift: PSI(weather_main) = 0.41
+2018-02,804,284.2,1.26,0.136,0.321,0.338,ALERT / Requires investigation,error drift: MAE 284 is 1.26x the test MAE; feature drift: PSI(weather_main) = 0.34
+2018-03,867,279.4,1.24,0.598,0.057,0.233,ALERT / Requires investigation,feature drift: PSI(temp) = 0.60
+2018-04,902,412.3,1.83,0.632,0.119,0.508,ALERT / Requires investigation,error drift: MAE 412 is 1.83x the test MAE; feature drift: PSI(temp) = 0.63; feature drift: PSI(weather_main) = 0.51
+2018-05,871,194.1,0.86,0.578,0.31,0.125,ALERT / Requires investigation,feature drift: PSI(temp) = 0.58
+2018-06,874,181.5,0.8,0.372,3.192,0.101,ALERT / Requires investigation,feature drift: PSI(temp) = 0.37
+2018-07,866,221.6,0.98,0.043,1.019,0.102,PASS / Normal,
+2018-08,946,209.8,0.93,0.145,1.694,0.444,ALERT / Requires investigation,feature drift: PSI(weather_main) = 0.44
+2018-09,934,211.5,0.94,0.106,0.522,0.157,PASS / Normal,

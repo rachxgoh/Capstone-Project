@@ -1,0 +1,15 @@
+feature,mean_abs_shap
+volume_1h_ago,1596.6
+hour_cos_last_hour,229.8
+hour_sin_last_hour,194.9
+volume_24h_ago,98.7
+volume_2h_ago,90.2
+volume_3h_ago,73.6
+dow_sin_last_hour,33.9
+mean_volume_last_24h,29.5
+dow_cos_last_hour,14.6
+temp_last_hour,11.3
+is_precipitation_last_hour,4.1
+is_holiday_last_hour,3.9
+is_low_visibility_last_hour,2.2
+is_severe_weather_last_hour,0.8

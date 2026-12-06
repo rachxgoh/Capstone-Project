@@ -1,0 +1,11 @@
+if,then,support,confidence,lift,plain_language
+day=Weekend AND time=Night (0-5) AND weather=Low visibility,congestion=Low,0.0143,0.913,3.65,"In Low visibility + Night (0-5) + Weekend hours, congestion is Low 91% of the time: 3.7 times more often than in an average hour."
+day=Weekend AND time=Night (0-5),congestion=Low,0.0644,0.886,3.54,"In Night (0-5) + Weekend hours, congestion is Low 89% of the time: 3.5 times more often than in an average hour."
+day=Weekend AND time=Night (0-5) AND weather=Cloudy,congestion=Low,0.0138,0.884,3.54,"In Cloudy + Night (0-5) + Weekend hours, congestion is Low 88% of the time: 3.5 times more often than in an average hour."
+day=Weekday AND time=Morning peak (6-9) AND weather=Rain/Drizzle,congestion=Severe,0.017,0.883,3.54,"In Morning peak (6-9) + Rain/Drizzle + Weekday hours, congestion is Severe 88% of the time: 3.5 times more often than in an average hour."
+day=Weekday AND time=Morning peak (6-9) AND weather=Clear,congestion=Severe,0.0242,0.876,3.51,"In Clear + Morning peak (6-9) + Weekday hours, congestion is Severe 88% of the time: 3.5 times more often than in an average hour."
+day=Weekend AND time=Afternoon peak (15-18) AND weather=Cloudy,congestion=High,0.0161,0.872,3.48,"In Afternoon peak (15-18) + Cloudy + Weekend hours, congestion is High 87% of the time: 3.5 times more often than in an average hour."
+time=Night (0-5) AND weather=Snow,congestion=Low,0.0134,0.87,3.48,"In Night (0-5) + Snow hours, congestion is Low 87% of the time: 3.5 times more often than in an average hour."
+day=Weekend AND time=Night (0-5) AND weather=Clear,congestion=Low,0.022,0.863,3.45,"In Clear + Night (0-5) + Weekend hours, congestion is Low 86% of the time: 3.5 times more often than in an average hour."
+day=Weekend AND time=Afternoon peak (15-18) AND weather=Clear,congestion=High,0.0101,0.859,3.43,"In Afternoon peak (15-18) + Clear + Weekend hours, congestion is High 86% of the time: 3.4 times more often than in an average hour."
+time=Night (0-5) AND weather=Cloudy,congestion=Low,0.0492,0.853,3.41,"In Cloudy + Night (0-5) hours, congestion is Low 85% of the time: 3.4 times more often than in an average hour."
