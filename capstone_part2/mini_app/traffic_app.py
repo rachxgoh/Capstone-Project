@@ -2,12 +2,14 @@
 Part 2 – Task 4: mini traffic analytics command-line app.
 
 Reads the processed dataset made by pipeline.py (data/traffic_clean_features.csv)
-and answers one kind of question:
+and answers two kinds of question:
 
     lookup   – traffic and weather for a specific date and hour
+    peak     – the busiest hours of the day (high-traffic periods)
 
 Examples (run from the capstone_part2 folder):
     python mini_app/traffic_app.py lookup --datetime "2017-03-15 08:00"
+    python mini_app/traffic_app.py peak --day-type weekday --top 5
 
 print() is used ONLY for the answers shown to the user. Everything else goes
 through logging (console + mini_app/app.log).
@@ -80,6 +82,14 @@ def parse_datetime(text: str) -> datetime:
                    "e.g. 2017-03-15 08:00")
 
 
+def filter_day_type(df: pd.DataFrame, day_type: str) -> pd.DataFrame:
+    if day_type == "weekday":
+        return df[df["is_weekend"] == 0]
+    if day_type == "weekend":
+        return df[df["is_weekend"] == 1]
+    return df
+
+
 # ---------------------------------------------------------------------------
 # Commands
 # ---------------------------------------------------------------------------
@@ -107,6 +117,28 @@ def cmd_lookup(df: pd.DataFrame, args: argparse.Namespace) -> None:
     print(f"  Holiday              : {row['holiday'] if row['is_holiday'] else 'No'}")
 
 
+def cmd_peak(df: pd.DataFrame, args: argparse.Namespace) -> None:
+    """Busiest hours of the day on average (high-traffic periods)."""
+    subset = filter_day_type(df, args.day_type)
+    hourly = subset.groupby("hour")["traffic_volume"].mean().sort_values(ascending=False)
+    top = hourly.head(args.top)
+
+    day_label = {"weekday": "weekdays", "weekend": "weekends", "all": "all days"}[args.day_type]
+    print(f"Top {len(top)} busiest hours ({day_label}), average vehicles per hour:")
+    for rank, (hour, avg) in enumerate(top.items(), start=1):
+        print(f"  {rank}. {hour:02d}:00–{hour:02d}:59  {avg:,.0f}")
+
+
+def positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(f"'{text}' is not a whole number") from err
+    if not 1 <= value <= 24:
+        raise argparse.ArgumentTypeError("must be between 1 and 24")
+    return value
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = LoggingArgumentParser(description="Query the processed I-94 traffic data.")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=LoggingArgumentParser)
@@ -114,6 +146,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_lookup = sub.add_parser("lookup", help="traffic and weather for a specific date and hour")
     p_lookup.add_argument("--datetime", required=True, help='e.g. "2017-03-15 08:00"')
     p_lookup.set_defaults(func=cmd_lookup)
+
+    p_peak = sub.add_parser("peak", help="busiest hours of the day")
+    p_peak.add_argument("--day-type", choices=["weekday", "weekend", "all"], default="all")
+    p_peak.add_argument("--top", type=positive_int, default=5, help="how many hours (1–24)")
+    p_peak.set_defaults(func=cmd_peak)
 
     return parser
 
