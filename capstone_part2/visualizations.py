@@ -1,10 +1,12 @@
 """
 Part 2 – Task 3: Matplotlib visualisations of traffic patterns.
 
-Two figures, saved to figures/:
+Three figures, saved to figures/:
     1. fig1_hourly_weekday_vs_weekend.png – average traffic by hour, weekday vs weekend
     2. fig2_traffic_distribution.png     – distribution of hourly traffic with the
                                             quartile cut-offs used for congestion_category
+    3. fig3_congestion_by_weather.png     – share of hours in each congestion
+                                            category for each weather condition
 """
 
 import logging
@@ -20,9 +22,10 @@ from feature_engineering import CONGESTION_LABELS
 
 logger = logging.getLogger(__name__)
 
-# Colours (colour-blind-safe pair for two series).
+# Colours (colour-blind-safe pair for two series; one blue ramp for ordered categories).
 BLUE = "#257de0"
 ORANGE = "#f47230"
+CATEGORY_COLOURS = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # Low -> Severe
 TEXT = "#191919"
 MUTED = "#666666"
 GRID = "#e5e5e5"
@@ -107,6 +110,40 @@ def plot_traffic_distribution(df: pd.DataFrame, out_dir: Path) -> Path:
     return path
 
 
+def plot_congestion_by_weather(df: pd.DataFrame, out_dir: Path) -> Path:
+    """Figure 3: share of hours in each congestion category, per weather condition."""
+    shares = pd.crosstab(df["weather_main"], df["congestion_category"], normalize="index")
+    shares = shares.reindex(columns=CONGESTION_LABELS, fill_value=0) * 100
+    counts = df["weather_main"].value_counts()
+    shares = shares.sort_values("Severe")  # highest Severe share ends up on top
+
+    fig, ax = plt.subplots(figsize=(9, 6))
+    left = pd.Series(0.0, index=shares.index)
+    for label, colour in zip(CONGESTION_LABELS, CATEGORY_COLOURS):
+        ax.barh(shares.index, shares[label], left=left, color=colour, label=label,
+                edgecolor="white", linewidth=1)
+        left += shares[label]
+
+    ax.set_yticks(range(len(shares.index)))
+    ax.set_yticklabels([f"{w} (n={counts[w]:,})" for w in shares.index])
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Share of hours (%)", color=TEXT)
+    ax.set_title("Congestion category share by weather condition", color=TEXT, loc="left")
+    ax.legend(title="Congestion category", frameon=False, ncol=4,
+              loc="upper center", bbox_to_anchor=(0.5, -0.1))
+    _style_axes(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+
+    severe = shares["Severe"].sort_values(ascending=False)
+    logger.info("Figure 3 values: Severe share by weather – %s",
+                ", ".join(f"{w}={v:.1f}%" for w, v in severe.items()))
+
+    path = out_dir / "fig3_congestion_by_weather.png"
+    _save(fig, path)
+    return path
+
+
 def create_all_figures(df: pd.DataFrame, out_dir: Path) -> list:
     """Create every figure and return the saved file paths."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -114,6 +151,7 @@ def create_all_figures(df: pd.DataFrame, out_dir: Path) -> list:
     paths = [
         plot_hourly_weekday_vs_weekend(df, out_dir),
         plot_traffic_distribution(df, out_dir),
+        plot_congestion_by_weather(df, out_dir),
     ]
     logger.info("All %d figures saved", len(paths))
     return paths
