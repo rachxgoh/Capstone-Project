@@ -5,6 +5,7 @@ How to run:
 
     1. load the raw CSV
     2. validate the schema (expected columns)
+    3. clean the data (one step and one log message per cleaning rule)
 
 Run from anywhere:
     python pipeline.py            # normal run (INFO and above)
@@ -119,6 +120,120 @@ def validate_schema(df: pd.DataFrame) -> None:
     logger.info("Schema check passed: all %d expected columns present", len(EXPECTED_COLUMNS))
 
 
+# Stage 3: cleaning steps (each logs its own message)
+def standardise_categoricals(df: pd.DataFrame) -> pd.DataFrame:
+    """Trim spaces and make text labels consistent."""
+    df = df.copy()
+
+    # 3a. Trim leading/trailing spaces in every text column.
+    for column in TEXT_COLUMNS:
+        stripped = df[column].astype(str).str.strip()
+        changed = int((stripped != df[column]).sum())
+        df[column] = stripped
+        if changed:
+            logger.warning("Trimmed spaces in %d row(s) of '%s' (reason: inconsistent text)",
+                           changed, column)
+        else:
+            logger.info("Checked '%s' for extra spaces: none found", column)
+
+    # 3b. weather_description: same label written in different cases
+    #     (e.g. "Sky is Clear" vs "sky is clear") -> lower case.
+    lowered = df["weather_description"].str.lower()
+    changed = int((lowered != df["weather_description"]).sum())
+    df["weather_description"] = lowered
+    if changed:
+        logger.warning("Standardised %d row(s) of 'weather_description' to lower case "
+                       "(reason: same label written in different cases, e.g. 'Sky is Clear')",
+                       changed)
+
+    # 3c. weather_main: use Title Case consistently.
+    titled = df["weather_main"].str.title()
+    changed = int((titled != df["weather_main"]).sum())
+    df["weather_main"] = titled
+    if changed:
+        logger.warning("Standardised %d row(s) of 'weather_main' to Title Case", changed)
+    else:
+        logger.info("Checked 'weather_main' labels: already consistent (%d categories)",
+                    df["weather_main"].nunique())
+
+    # 3d. holiday: the text "None" means "not a holiday". Replace it with an
+    #     explicit label so no tool later mistakes it for a missing value.
+    is_none = df["holiday"].isin(["None", ""])
+    df.loc[is_none, "holiday"] = "No Holiday"
+    logger.warning("Relabelled %d row(s) of 'holiday' from 'None' to 'No Holiday' "
+                   "(reason: 'None' is a label, not a missing value)", int(is_none.sum()))
+    return df
+
+
+def parse_dates(df: pd.DataFrame) -> pd.DataFrame:
+    """Turn date_time text into real datetimes and drop rows that fail."""
+    df = df.copy()
+    parsed = pd.to_datetime(df["date_time"], format=DATE_FORMAT, errors="coerce")
+    bad = int(parsed.isna().sum())
+    df["date_time"] = parsed
+    if bad:
+        df = df[df["date_time"].notna()]
+        logger.warning("Dropped %d row(s) with an invalid 'date_time' (reason: could not be "
+                       "parsed as %s)", bad, DATE_FORMAT)
+    else:
+        logger.info("Parsed 'date_time': all %d values valid (%s to %s)",
+                    len(df), df["date_time"].min(), df["date_time"].max())
+    return df
+
+
+def check_numeric_and_missing(df: pd.DataFrame) -> pd.DataFrame:
+    """Make sure numeric columns are numbers and report/handle missing values."""
+    df = df.copy()
+    for column in NUMERIC_COLUMNS:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+
+    missing_counts = df[EXPECTED_COLUMNS].isna().sum()
+    missing_counts = missing_counts[missing_counts > 0]
+    if missing_counts.empty:
+        logger.info("Checked for missing values: none found in any column")
+        return df
+
+    # traffic_volume is the target, so rows without it cannot be used.
+    if "traffic_volume" in missing_counts:
+        n = int(missing_counts["traffic_volume"])
+        df = df[df["traffic_volume"].notna()]
+        logger.warning("Dropped %d row(s) with missing 'traffic_volume' (reason: target missing)", n)
+    for column, n in missing_counts.items():
+        if column != "traffic_volume":
+            logger.warning("Found %d missing value(s) in '%s'; they will be imputed with the "
+                           "monthly median", int(n), column)
+    return df
+
+
+def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove exact duplicate rows; keep rows that only share a timestamp."""
+    n_dupes = int(df.duplicated().sum())
+    df = df.drop_duplicates().reset_index(drop=True)
+    if n_dupes:
+        logger.warning("Dropped %d exact duplicate row(s) (reason: identical in every column)",
+                       n_dupes)
+    else:
+        logger.info("Checked for exact duplicate rows: none found")
+
+    repeated = int(df["date_time"].duplicated().sum())
+    logger.info("Kept %d row(s) that repeat an earlier timestamp: the source records one row "
+                "per weather condition in the same hour, so these are not errors", repeated)
+    return df
+
+
+def clean_data(df: pd.DataFrame) -> pd.DataFrame:
+    """Run every cleaning step in order."""
+    rows_before = len(df)
+    df = standardise_categoricals(df)
+    df = parse_dates(df)
+    df = check_numeric_and_missing(df)
+    df = remove_duplicates(df)
+    df = df.sort_values("date_time", kind="stable").reset_index(drop=True)
+    logger.info("Cleaning finished: %d rows in, %d rows out (%d removed)",
+                rows_before, len(df), rows_before - len(df))
+    return df
+
+
 # Main
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the Part 2 traffic data pipeline.")
@@ -136,6 +251,7 @@ def main() -> int:
     try:
         raw = load_raw_data(args.input)
         validate_schema(raw)
+        clean_data(raw)
     except PipelineError:
         logger.error("Pipeline stopped: it could not complete", exc_info=True)
         return 1
