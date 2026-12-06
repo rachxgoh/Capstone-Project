@@ -1,11 +1,15 @@
 """
-Part 3 – Task 3: deep learning (LSTM).
+Part 3 – Task 3: deep learning (LSTM) with explainability (SHAP).
 
 LSTM: uses the previous 24 hours (traffic volume, time encodings, holiday flag
 and weather) to predict the next hour's traffic volume.
 
-The model is trained on hours before 2017 and tested on January–June 2017
-(the same split as Task 1), and the run is tracked in MLflow.
+An LSTM is hard to explain directly, so SHAP is applied to a comparable
+tree-based model (gradient boosting) trained on the same problem: the same
+target hours and the same past information, given as lag features.
+
+Both models are trained on hours before 2017 and tested on January–June 2017
+(the same split as Task 1), and both runs are tracked in MLflow.
 
 Run from the capstone_part3 folder:
     python deep_learning.py
@@ -21,7 +25,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+import shap  # noqa: E402
 import torch  # noqa: E402
+from sklearn.ensemble import HistGradientBoostingRegressor  # noqa: E402
 from sklearn.metrics import mean_absolute_error, r2_score  # noqa: E402
 from torch import nn  # noqa: E402
 
@@ -94,6 +100,8 @@ HIDDEN_SIZE = 64
 EPOCHS = 15
 BATCH_SIZE = 256
 LEARNING_RATE = 1e-3
+SHAP_SAMPLE = 2000
+TRUSTED_TYPES = ["sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"]
 
 
 class TrafficLSTM(nn.Module):
@@ -226,6 +234,69 @@ def plot_test_week(times, actual, pred):
     logger.info("Saved figure %s", short_path(path))
 
 
+def lag_features(hourly, targets) -> pd.DataFrame:
+    """The same past information as the LSTM, written as columns for a tree model."""
+    last = targets - 1                      # the most recent hour the LSTM sees
+    volume = hourly["traffic_volume"].to_numpy()
+    frame = pd.DataFrame({
+        "volume_1h_ago": volume[targets - 1],
+        "volume_2h_ago": volume[targets - 2],
+        "volume_3h_ago": volume[targets - 3],
+        "volume_24h_ago": volume[targets - 24],
+        "mean_volume_last_24h": np.array([volume[t - WINDOW:t].mean() for t in targets]),
+    })
+    for col in ["hour_sin", "hour_cos", "dow_sin", "dow_cos", "is_holiday", "temp",
+                "is_precipitation", "is_low_visibility", "is_severe_weather"]:
+        frame[f"{col}_last_hour"] = hourly[col].to_numpy()[last]
+    return frame
+
+
+def run_tree_with_shap(hourly, targets, train, test) -> dict:
+    X = lag_features(hourly, targets)
+    y = hourly["traffic_volume"].to_numpy()[targets]
+
+    with mlflow.start_run(run_name="gradient_boosting_for_shap") as run:
+        model = HistGradientBoostingRegressor(max_iter=200, random_state=RANDOM_STATE)
+        start = time.perf_counter()
+        model.fit(X[train], y[train])
+        fit_seconds = time.perf_counter() - start
+        pred = model.predict(X[test])
+        metrics = {"mae": mean_absolute_error(y[test], pred), "r2": r2_score(y[test], pred)}
+        mlflow.log_params({"algorithm": "gradient_boosting", "n_features": X.shape[1],
+                           "train_windows": int(train.sum()), "test_windows": int(test.sum())})
+        mlflow.log_metrics({**metrics, "fit_seconds": fit_seconds})
+        mlflow.sklearn.log_model(model, name="model", input_example=X.head(3).astype(float),
+                                 skops_trusted_types=TRUSTED_TYPES)
+
+        # SHAP on a random sample of test windows.
+        sample = X[test].sample(SHAP_SAMPLE, random_state=RANDOM_STATE)
+        shap_values = shap.TreeExplainer(model).shap_values(sample)
+        importance = (pd.DataFrame({"feature": X.columns,
+                                    "mean_abs_shap": np.abs(shap_values).mean(axis=0)})
+                      .sort_values("mean_abs_shap", ascending=False).round(1))
+        path = RESULTS_DIR / "shap_importance.csv"
+        importance.to_csv(path, index=False)
+
+        shap.summary_plot(shap_values, sample, show=False, max_display=14)
+        fig = plt.gcf()
+        fig.suptitle("SHAP values: what drives the next-hour traffic prediction")
+        fig.tight_layout()
+        fig_path = FIGURES_DIR / "shap_summary.png"
+        fig.savefig(fig_path, dpi=120)
+        plt.close(fig)
+        mlflow.log_artifact(str(fig_path))
+        mlflow.log_artifact(str(path))
+
+    logger.info("Gradient boosting (lag features) trained in %.1f s (run %s); test MAE=%.1f, "
+                "R2=%.4f", fit_seconds, run.info.run_id, metrics["mae"], metrics["r2"])
+    for _, r in importance.head(5).iterrows():
+        logger.info("SHAP: %s has mean |SHAP| = %.1f vehicles", r["feature"], r["mean_abs_shap"])
+    logger.info("Saved SHAP importance to %s and figure %s", short_path(path),
+                short_path(fig_path))
+    return {"model": "gradient_boosting_lag_features", "fit_seconds": round(fit_seconds, 1),
+            **metrics}
+
+
 def main() -> int:
     setup_logging("deep_learning.log")
     logger.info("Deep learning started")
@@ -239,10 +310,11 @@ def main() -> int:
     logger.info("Windows: %d train (target before %s), %d test (to %s)", int(train.sum()),
                 TEST_START.date(), int(test.sum()), PRODUCTION_START.date())
 
-    results = [run_lstm(hourly, X, targets, train, test)]
+    results = [run_lstm(hourly, X, targets, train, test),
+               run_tree_with_shap(hourly, targets, train, test)]
     path = RESULTS_DIR / "deep_learning_metrics.csv"
     pd.DataFrame(results).round(4).to_csv(path, index=False)
-    logger.info("Saved LSTM test metrics to %s", short_path(path))
+    logger.info("Saved LSTM vs tree model comparison to %s", short_path(path))
     logger.info("Deep learning finished")
     return 0
 
