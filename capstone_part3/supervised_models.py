@@ -1,5 +1,5 @@
 """
-Part 3 – Task 1: supervised machine learning.
+Part 3 – Task 1: supervised machine learning (with MLflow tracking, Tasks 4 and 6).
 
 Two models on one common feature set (time, cyclical hour/day, holiday flag, weather):
     Classification – proxy accident-risk label `high_risk`
@@ -8,14 +8,18 @@ Two models on one common feature set (time, cyclical hour/day, holiday flag, wea
         Linear Regression (baseline) vs Gradient Boosting (tree-based ensemble)
 
 Every model is trained on data before 2017 and tested on January–June 2017.
+Each run is tracked in MLflow (parameters, metrics, model) and registered as a
+new model version; the best version of each model gets the alias "champion".
 
 Run from the capstone_part3 folder:
     python supervised_models.py
 """
 
 import logging
+import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -26,6 +30,10 @@ from sklearn.metrics import (accuracy_score, f1_score, mean_absolute_error, prec
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")  # hide MLflow's start-up hint
+import mlflow  # noqa: E402
+from mlflow.tracking import MlflowClient  # noqa: E402
+
 logger = logging.getLogger(__name__)
 
 # Settings
@@ -35,6 +43,7 @@ PART2_DIR = REPO_ROOT / "capstone_part2"
 DATA_CSV = PART2_DIR / "data" / "traffic_clean_features.csv"
 LOG_DIR = BASE_DIR / "logs"
 RESULTS_DIR = BASE_DIR / "results"
+MLFLOW_URI = f"sqlite:///{BASE_DIR / 'mlflow.db'}"
 LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(module)s | %(message)s"
 
 # Reuse Part 2's weather lists (one source of truth).
@@ -153,6 +162,13 @@ def split_by_time(df: pd.DataFrame):
     return train, test, production
 
 
+CLASSIFIER_NAME = "high_risk_classifier"
+REGRESSOR_NAME = "traffic_volume_regressor"
+# Gradient boosting models are saved with skops; this is the one sklearn type it
+# asks us to approve. We trained the model ourselves, so it is safe to trust.
+TRUSTED_TYPES = ["sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"]
+
+
 def classification_models():
     """Baseline (scaler is fitted on the training data only) and tree ensemble."""
     return {
@@ -185,31 +201,81 @@ def regression_metrics(y_true, y_pred) -> dict:
     return {"mae": mean_absolute_error(y_true, y_pred), "r2": r2_score(y_true, y_pred)}
 
 
-def train_and_evaluate(task, model_name, model, train, test, target):
-    """Fit one model and score it on the test set."""
+def train_and_track(task, model_name, model, train, test, target, registered_name):
+    """Fit one model, score it on the test set and log everything to MLflow."""
     X_train, y_train = train[FEATURES], train[target]
     X_test, y_test = test[FEATURES], test[target]
 
-    start = time.perf_counter()
-    model.fit(X_train, y_train)
-    fit_seconds = time.perf_counter() - start
+    with mlflow.start_run(run_name=model_name) as run:
+        start = time.perf_counter()
+        model.fit(X_train, y_train)
+        fit_seconds = time.perf_counter() - start
 
-    if task == "classification":
-        y_prob = model.predict_proba(X_test)[:, 1]
-        metrics = classification_metrics(y_test, model.predict(X_test), y_prob)
-    else:
-        metrics = regression_metrics(y_test, model.predict(X_test))
+        if task == "classification":
+            y_prob = model.predict_proba(X_test)[:, 1]
+            metrics = classification_metrics(y_test, model.predict(X_test), y_prob)
+        else:
+            metrics = regression_metrics(y_test, model.predict(X_test))
 
-    logger.info("%s / %s trained in %.1f s", task, model_name, fit_seconds)
+        mlflow.log_params({"algorithm": model_name, "target": target,
+                           "n_features": len(FEATURES),
+                           "train_rows": len(train), "test_rows": len(test),
+                           "train_end": str(TEST_START.date()),
+                           "test_end": str(PRODUCTION_START.date())})
+        estimator = model.steps[-1][1] if hasattr(model, "steps") else model
+        mlflow.log_params({f"model_{k}": v for k, v in estimator.get_params().items()})
+        mlflow.log_metrics(metrics)
+        mlflow.log_metric("fit_seconds", fit_seconds)
+        info = mlflow.sklearn.log_model(
+            model, name="model", registered_model_name=registered_name,
+            input_example=X_train.head(3).astype(float), skops_trusted_types=TRUSTED_TYPES)
+
+    version = info.registered_model_version
+    logger.info("%s / %s trained in %.1f s and saved as %s version %s (run %s)",
+                task, model_name, fit_seconds, registered_name, version, run.info.run_id)
     logger.info("%s / %s test metrics: %s", task, model_name,
                 ", ".join(f"{k}={v:.4f}" for k, v in metrics.items()))
-    return {"task": task, "model": model_name, "fit_seconds": round(fit_seconds, 2), **metrics}
+    return {"task": task, "model": model_name, "registered_model": registered_name,
+            "version": version, "run_id": run.info.run_id,
+            "fit_seconds": round(fit_seconds, 2), **metrics}
+
+
+def set_champion(results, registered_name, metric, higher_is_better):
+    """Give the best model version of this run the MLflow alias 'champion'."""
+    rows = [r for r in results if r["registered_model"] == registered_name]
+    best = (max if higher_is_better else min)(rows, key=lambda r: r[metric])
+    MlflowClient().set_registered_model_alias(registered_name, "champion", best["version"])
+    logger.info("Champion for %s: %s (version %s, %s=%.4f)", registered_name,
+                best["model"], best["version"], metric, best[metric])
+    return best
+
+
+def save_model_versions() -> pd.DataFrame:
+    """Task 6.1: list every registered model version with its test metrics."""
+    client = MlflowClient()
+    rows = []
+    for name in (CLASSIFIER_NAME, REGRESSOR_NAME):
+        champion = client.get_model_version_by_alias(name, "champion").version
+        for mv in client.search_model_versions(f"name='{name}'"):
+            run = client.get_run(mv.run_id)
+            rows.append({"registered_model": name, "version": int(mv.version),
+                         "algorithm": run.data.params.get("algorithm"),
+                         "champion": mv.version == champion,
+                         "created": datetime.fromtimestamp(mv.creation_timestamp / 1000)
+                                            .strftime("%Y-%m-%d %H:%M"),
+                         **{k: round(v, 4) for k, v in run.data.metrics.items()}})
+    versions = pd.DataFrame(rows).sort_values(["registered_model", "version"])
+    path = RESULTS_DIR / "model_versions.csv"
+    versions.to_csv(path, index=False)
+    logger.info("Saved %d model versions to %s", len(versions), short_path(path))
+    return versions
 
 
 def main() -> int:
     setup_logging("supervised_models.log")
     logger.info("Supervised models started")
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    mlflow.set_tracking_uri(MLFLOW_URI)
 
     df = add_proxy_label(load_data())
     train, test, _ = split_by_time(df)
@@ -219,16 +285,24 @@ def main() -> int:
                 100 * train["high_risk"].mean(), 100 * test["high_risk"].mean())
 
     results = []
+    mlflow.set_experiment("part3_classification_high_risk")
     for name, model in classification_models().items():
-        results.append(train_and_evaluate("classification", name, model, train, test,
-                                          "high_risk"))
+        results.append(train_and_track("classification", name, model, train, test,
+                                       "high_risk", CLASSIFIER_NAME))
+
+    mlflow.set_experiment("part3_regression_traffic_volume")
     for name, model in regression_models().items():
-        results.append(train_and_evaluate("regression", name, model, train, test,
-                                          "traffic_volume"))
+        results.append(train_and_track("regression", name, model, train, test,
+                                       "traffic_volume", REGRESSOR_NAME))
+
+    set_champion(results, CLASSIFIER_NAME, "f1", higher_is_better=True)
+    set_champion(results, REGRESSOR_NAME, "mae", higher_is_better=False)
 
     metrics_path = RESULTS_DIR / "supervised_metrics.csv"
     pd.DataFrame(results).round(4).to_csv(metrics_path, index=False)
     logger.info("Saved model comparison to %s", short_path(metrics_path))
+
+    save_model_versions()
     logger.info("Supervised models finished")
     return 0
 
