@@ -1,0 +1,13 @@
+2026-12-06 15:50:26 | INFO     | traffic_app | Command invoked: lookup, arguments: {'datetime': '2017-03-15 08:00'}
+2026-12-06 15:50:26 | INFO     | traffic_app | Loaded processed data: 48187 rows, 34 columns
+2026-12-06 15:50:26 | INFO     | traffic_app | Command 'lookup' completed
+2026-12-06 15:50:27 | INFO     | traffic_app | Command invoked: peak, arguments: {'day_type': 'weekday', 'top': 5}
+2026-12-06 15:50:27 | INFO     | traffic_app | Loaded processed data: 48187 rows, 34 columns
+2026-12-06 15:50:27 | INFO     | traffic_app | Command 'peak' completed
+2026-12-06 15:50:27 | INFO     | traffic_app | Command invoked: compare, arguments: {}
+2026-12-06 15:50:27 | INFO     | traffic_app | Loaded processed data: 48187 rows, 34 columns
+2026-12-06 15:50:27 | INFO     | traffic_app | Command 'compare' completed
+2026-12-06 15:50:28 | INFO     | traffic_app | Command invoked: lookup, arguments: {'datetime': '15/03/2017 8am'}
+2026-12-06 15:50:28 | INFO     | traffic_app | Loaded processed data: 48187 rows, 34 columns
+2026-12-06 15:50:28 | ERROR    | traffic_app | '15/03/2017 8am' is not a valid date and time. Use the format YYYY-MM-DD HH:MM, e.g. 2017-03-15 08:00
+2026-12-06 15:50:28 | ERROR    | traffic_app | Invalid command-line input: argument --top: must be between 1 and 24
