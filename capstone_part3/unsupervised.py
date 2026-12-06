@@ -126,7 +126,7 @@ def add_proxy_label(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def weather_group(weather_main: pd.Series) -> pd.Series:
-    """Group the 11 weather types into 5 easy-to-read groups."""
+    """Group the 11 weather types into 6 easy-to-read groups."""
     groups = {"Clear": "Clear", "Clouds": "Cloudy",
               "Rain": "Rain/Drizzle", "Drizzle": "Rain/Drizzle",
               "Snow": "Snow", "Thunderstorm": "Storm", "Squall": "Storm",
