@@ -8,6 +8,7 @@ How to run:
     3. clean the data (one step and one log message per cleaning rule)
     4. feature engineering       -> feature_engineering.py
     5. save the cleaned + featured dataset for Part 3
+    6. create and save the figures -> visualizations.py
 
 Run from anywhere:
     python pipeline.py            # normal run (INFO and above)
@@ -26,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 import feature_engineering
+import visualizations
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +36,7 @@ BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent
 RAW_CSV = BASE_DIR.parent / "part1_data_analytics" / "Metro_Interstate_Traffic_Volume.csv"
 OUTPUT_CSV = BASE_DIR / "data" / "traffic_clean_features.csv"
+FIGURES_DIR = BASE_DIR / "figures"
 LOG_FILE = BASE_DIR / "pipeline.log"
 
 EXPECTED_COLUMNS = [
@@ -78,7 +81,7 @@ def setup_logging(debug: bool = False) -> None:
     file_handler = logging.FileHandler(LOG_FILE, mode="w", encoding="utf-8")
     file_handler.setFormatter(formatter)
 
-    for name in (__name__, feature_engineering.__name__):
+    for name in (__name__, feature_engineering.__name__, visualizations.__name__):
         module_logger = logging.getLogger(name)
         module_logger.setLevel(level)
         module_logger.handlers.clear()
@@ -363,6 +366,7 @@ def main() -> int:
         clean = clean_data(raw)
         featured = feature_engineering.build_features(clean)
         save_dataset(featured, OUTPUT_CSV)
+        visualizations.create_all_figures(featured, FIGURES_DIR)
     except PipelineError:
         logger.error("Pipeline stopped: it could not complete", exc_info=True)
         return 1
