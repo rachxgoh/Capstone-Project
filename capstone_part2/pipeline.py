@@ -20,6 +20,7 @@ import logging
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 logger = logging.getLogger(__name__)
@@ -37,6 +38,12 @@ EXPECTED_COLUMNS = [
 NUMERIC_COLUMNS = ["temp", "rain_1h", "snow_1h", "clouds_all", "traffic_volume"]
 TEXT_COLUMNS = ["holiday", "weather_main", "weather_description"]
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+# Physically plausible limits used to spot impossible sensor readings.
+TEMP_MIN_K = 200.0      # about -73 °C: far colder than any Minneapolis record
+TEMP_MAX_K = 330.0      # about +57 °C: hotter than any Minneapolis record
+RAIN_MAX_MM = 1000.0    # one hour of rain above 1,000 mm is not physically plausible
+CLOUDS_RANGE = (0, 100)  # clouds_all is a percentage
 
 LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(module)s | %(message)s"
 
@@ -221,6 +228,90 @@ def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def impute_by_month(df: pd.DataFrame, column: str, bad_mask: pd.Series, reason: str) -> pd.DataFrame:
+    """
+    Replace flagged values with the median of the SAME month (year + month),
+    worked out from the valid readings in that month only.
+    """
+    df = df.copy()
+    n_bad = int(bad_mask.sum())
+    if n_bad == 0:
+        logger.info("Checked '%s' for %s: none found", column, reason)
+        return df
+
+    df.loc[bad_mask, column] = np.nan
+    month_key = df["date_time"].dt.to_period("M")
+
+    # Loop month by month so each bad value gets its own month's median,
+    # not one global average for the whole dataset.
+    for month in sorted(month_key[bad_mask].unique()):
+        in_month = month_key == month
+        valid_values = df.loc[in_month & ~bad_mask, column]
+        if valid_values.empty:
+            fill_value = df.loc[~bad_mask, column].median()
+            logger.warning("No valid '%s' readings in %s; using the overall median %.2f instead",
+                           column, month, fill_value)
+        else:
+            fill_value = valid_values.median()
+        to_fill = in_month & bad_mask
+        df.loc[to_fill, column] = fill_value
+        logger.debug("Month %s: median '%s' = %.2f applied to %d row(s)",
+                     month, column, fill_value, int(to_fill.sum()))
+
+    logger.warning("Imputed %d row(s) of '%s' with the monthly median (reason: %s)",
+                   n_bad, column, reason)
+    return df
+
+
+def handle_outliers(df: pd.DataFrame) -> pd.DataFrame:
+    """Find impossible sensor readings and fix them (one log message per rule)."""
+    bad_temp = (df["temp"] < TEMP_MIN_K) | (df["temp"] > TEMP_MAX_K) | df["temp"].isna()
+    df = impute_by_month(df, "temp", bad_temp,
+                         f"impossible temperature outside {TEMP_MIN_K:.0f}–{TEMP_MAX_K:.0f} K, "
+                         "e.g. 0 K sensor errors")
+
+    # Rainfall: one reading of 9,831 mm in a single hour is impossible.
+    bad_rain = (df["rain_1h"] > RAIN_MAX_MM) | (df["rain_1h"] < 0) | df["rain_1h"].isna()
+    df = impute_by_month(df, "rain_1h", bad_rain,
+                         f"impossible rainfall above {RAIN_MAX_MM:,.0f} mm in one hour or below 0")
+
+    bad_snow = (df["snow_1h"] < 0) | df["snow_1h"].isna()
+    df = impute_by_month(df, "snow_1h", bad_snow, "negative or missing snowfall")
+
+    low, high = CLOUDS_RANGE
+    bad_clouds = (df["clouds_all"] < low) | (df["clouds_all"] > high) | df["clouds_all"].isna()
+    df = impute_by_month(df, "clouds_all", bad_clouds, f"cloud cover outside {low}–{high}%")
+
+    # Traffic volume cannot be negative; we drop rather than invent the target.
+    bad_traffic = df["traffic_volume"] < 0
+    if bad_traffic.any():
+        df = df[~bad_traffic]
+        logger.warning("Dropped %d row(s) with negative 'traffic_volume' (reason: impossible value)",
+                       int(bad_traffic.sum()))
+    else:
+        logger.info("Checked 'traffic_volume' for negative values: none found")
+    return df.reset_index(drop=True)
+
+
+def report_known_anomalies(df: pd.DataFrame) -> None:
+    """Log data gaps and near-zero traffic days. These rows are kept, not changed."""
+    hours = df["date_time"].drop_duplicates().sort_values()
+    gaps = hours.diff()
+    long_gaps = gaps[gaps > pd.Timedelta(days=7)]
+    for idx, gap in long_gaps.items():
+        end = hours.loc[idx]
+        logger.warning("Data gap of %s ending %s (reason: sensor offline; rows kept, no data "
+                       "to fill)", gap, end)
+
+    daily = df.groupby(df["date_time"].dt.date)["traffic_volume"].mean()
+    low_days = daily[daily < 500]
+    if not low_days.empty:
+        logger.warning("%d day(s) with average traffic below 500 vehicles/hour: %s "
+                       "(possible road closure, sensor fault or only part of the day "
+                       "recorded; rows kept)",
+                       len(low_days), ", ".join(str(d) for d in low_days.index))
+
+
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     """Run every cleaning step in order."""
     rows_before = len(df)
@@ -228,6 +319,8 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = parse_dates(df)
     df = check_numeric_and_missing(df)
     df = remove_duplicates(df)
+    df = handle_outliers(df)
+    report_known_anomalies(df)
     df = df.sort_values("date_time", kind="stable").reset_index(drop=True)
     logger.info("Cleaning finished: %d rows in, %d rows out (%d removed)",
                 rows_before, len(df), rows_before - len(df))
