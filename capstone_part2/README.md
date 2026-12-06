@@ -1,6 +1,6 @@
 # Part 2 – Python: Reproducible Traffic Analytics Pipeline
 
-A Python pipeline that loads the raw I-94 traffic CSV from Part 1, validates and cleans it, engineers ML-ready features, saves the result for Part 3, and draws three charts. A small command-line app then answers questions about the processed data. Every step is logged.
+A Python pipeline that loads the raw I-94 traffic CSV from Part 1, validates and cleans it, engineers ML-ready features, and draws three charts. A small command-line app then answers questions about the processed data. Every step is logged.
 
 The methodology and findings are in [`REPORT.md`](REPORT.md).
 
@@ -108,11 +108,10 @@ What each level means here:
 | Scaled | `temp_scaled` (z-score), `clouds_scaled` (min-max 0–1) |
 | Target | `congestion_category` |
 
-**Congestion category logic:** `traffic_volume` is split at its quartiles (Q1, median, Q3) into **Low** (≤ Q1), **Medium** (≤ median), **High** (≤ Q3) and **Severe** (> Q3), so each band holds about a quarter of the hours. The thresholds are calculated from the data on every run (logged at DEBUG, and shown on figure 2). This is the same rule the Part 3 instructions use for the proxy accident-risk label.
+**Congestion category logic:** `traffic_volume` is split at its quartiles (Q1, median, Q3) into **Low** (≤ Q1), **Medium** (≤ median), **High** (≤ Q3) and **Severe** (> Q3), so each band holds about a quarter of the hours. The thresholds are calculated from the data on every run (logged at DEBUG, and shown on figure 2).
 
 ## Assumptions and limitations
 
 - Repeated timestamps are kept, so averages are per row, the same as in Part 1.
-- The scaled columns use the whole dataset. In Part 3, scalers should be re-fitted on the training data only, to avoid leaking test information.
 - The 1,000 mm rain and 200–330 K temperature limits are generous "physically impossible" cut-offs, not tight weather limits.
 - Data covers one sensor on one road, with gaps; see the main README.
