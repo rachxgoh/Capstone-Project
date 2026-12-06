@@ -10,7 +10,7 @@ The capstone has three parts:
 |---|---|---|
 | 1 | Data analytics – SQL, statistics, probability, Power BI | Complete |
 | 2 | Python pipeline, feature engineering, visualisations, mini-app, logging | Complete |
-| 3 | Machine learning – forecasting and congestion prediction | To be added |
+| 3 | Machine learning – supervised, unsupervised and deep learning, SHAP, MLflow, recommender, API, monitoring | Complete |
 
 ## Repository structure
 
@@ -30,7 +30,12 @@ smart-city-traffic-capstone/
 │   ├── mini_app/                  ← command-line app
 │   ├── figures/                   ← the three charts
 │   └── pipeline.log, REPORT.md
-└── part3_machine_learning/        ← Part 3 (to be added)
+└── capstone_part3/                ← Part 3: ML models, MLflow logs, recommender, API, monitoring, reports
+    ├── README.md                  ← how to run Part 3
+    ├── *.py, api/app.py           ← one script per task
+    ├── mlflow.db, mlruns/         ← MLflow logs
+    ├── results/, figures/, logs/
+    └── REPORT.md, BIAS_FAIRNESS_REPORT.md
 ```
 
 ## Tools used
@@ -39,6 +44,7 @@ smart-city-traffic-capstone/
 - SQL – data loading, cleaning checks and analysis queries
 - Power BI – interactive dashboard
 - Python 3 with pandas, NumPy and Matplotlib – Part 2 pipeline, features, charts and mini-app
+- scikit-learn, PyTorch, SHAP, mlxtend, MLflow and FastAPI – Part 3 models, explainability, tracking and deployment mock-up
 - Git / GitHub – version control and submission
 
 ## How to reproduce Part 1
@@ -114,11 +120,13 @@ python3 pipeline.py
 python3 mini_app/traffic_app.py compare
 ```
 
-## Part 3 – Machine learning (to be added)
+## Part 3 – Machine learning
 
-<!-- TODO: Part 3 -->
-- Problem framing: _forecasting hourly volume and/or predicting congestion – to be added_
-- Models: _to be added_
-- Evaluation and results: _to be added_
-- How to run: _to be added_
+Full details: [`capstone_part3/README.md`](capstone_part3/README.md) (how to run) and [`capstone_part3/REPORT.md`](capstone_part3/REPORT.md) (methodology and findings). No real accident dataset was sourced: the classification task uses the brief's documented proxy label `high_risk`.
+
+- Supervised models: gradient boosting beat the baselines for both the proxy-risk classifier (F1 0.9652 vs 0.8873) and the traffic-volume regressor (MAE 225.7 vs 802.7 vehicles/hour).
+- Unsupervised learning: four K-means clusters (weekday nights, weekends, weekday daytime in bad weather, weekday daytime in clear weather) and association rules for congestion.
+- Deep learning: an LSTM predicts next-hour traffic (MAE 196.9). SHAP on a comparable tree model shows that the last hour's traffic and the time of day drive the prediction, and weather barely matters.
+- MLOps: MLflow tracks experiments and model versions. The recommender suggests quieter travel windows, a FastAPI mock-up serves the champion model, and a monthly PASS / ALERT check watches for drift.
+- Responsible AI: [`capstone_part3/BIAS_FAIRNESS_REPORT.md`](capstone_part3/BIAS_FAIRNESS_REPORT.md).
 
