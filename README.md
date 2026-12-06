@@ -9,7 +9,7 @@ The capstone has three parts:
 | Part | Topic | Status |
 |---|---|---|
 | 1 | Data analytics – SQL, statistics, probability, Power BI | Complete |
-| 2 | Python pipeline, feature engineering, visualisations, mini-app, logging | To be added |
+| 2 | Python pipeline, feature engineering, visualisations, mini-app, logging | Complete |
 | 3 | Machine learning – forecasting and congestion prediction | To be added |
 
 ## Repository structure
@@ -24,7 +24,12 @@ smart-city-traffic-capstone/
 │   ├── traffic.db
 │   ├── traffic_analysis.sql
 │   └── *.md / *.txt               ← answers, insights report, SQL output
-├── part2_python/                  ← Part 2 (to be added)
+├── capstone_part2/                ← Part 2: pipeline, features, figures, mini-app, logs, report
+│   ├── README.md                  ← how to run Part 2 and the logging setup
+│   ├── pipeline.py, feature_engineering.py, visualizations.py
+│   ├── mini_app/                  ← command-line app
+│   ├── figures/                   ← the three charts
+│   └── pipeline.log, REPORT.md
 └── part3_machine_learning/        ← Part 3 (to be added)
 ```
 
@@ -33,6 +38,7 @@ smart-city-traffic-capstone/
 - SQLite and DB Browser for SQLite – database and query tool
 - SQL – data loading, cleaning checks and analysis queries
 - Power BI – interactive dashboard
+- Python 3 with pandas, NumPy and Matplotlib – Part 2 pipeline, features, charts and mini-app
 - Git / GitHub – version control and submission
 
 ## How to reproduce Part 1
@@ -76,17 +82,37 @@ Full details: [`part1_data_analytics/Insights_Report.md`](part1_data_analytics/I
 - Unusual event: near-zero traffic on 23–24 July 2016, probably a closure or sensor fault.
 - Single location: the data covers one sensor on one road, so results may not apply to the whole city.
 
-These issues will be cleaned in the Part 2 pipeline before modelling in Part 3.
+These issues are handled in the Part 2 pipeline (see below) before modelling in Part 3.
 
-## Part 2 – Python pipeline (to be added)
+## Part 2 – Python pipeline
 
-<!-- TODO: Part 2 -->
-- Pipeline: _how the data is loaded, cleaned and transformed – to be added_
-- Feature engineering: _hour, day of week, holiday, peak-period features – to be added_
-- Visualisations: _to be added_
-- Mini-app: _what it does and how to run it – to be added_
-- Logging: _`pipeline.log` and what it records – to be added_
-- How to run: _to be added_
+Full details: [`capstone_part2/README.md`](capstone_part2/README.md) (how to run, logging) and [`capstone_part2/REPORT.md`](capstone_part2/REPORT.md) (methodology and findings).
+
+- Pipeline (`pipeline.py`): loads the raw Part 1 CSV with error handling, checks all 9 columns are present, then cleans it one logged step at a time. It standardises text labels, parses dates, drops the 17 exact duplicate rows, and replaces the ten 0 K temperatures and the 9,831 mm rain reading with that month's median. Data gaps and very low-traffic days are logged but kept. Result: 48,187 rows.
+- Feature engineering (`feature_engineering.py`): grows the data from 9 to 34 columns. It adds hour, day of week, weekend and holiday flags, sine/cosine encodings of hour and day of week, one-hot weather columns, precipitation / low-visibility / severe-weather flags, scaled temperature and cloud cover, and a `congestion_category` target (Low / Medium / High / Severe, split at the traffic-volume quartiles). Running the pipeline saves the result to `capstone_part2/data/traffic_clean_features.csv` (not stored in the repo), which is the input for Part 3.
+- Visualisations (`visualizations.py`): three charts in `capstone_part2/figures/`: traffic by hour on weekdays vs weekends, the traffic distribution with the congestion cut-offs, and congestion by weather condition.
+- Mini-app (`mini_app/traffic_app.py`): a command-line app with three commands: `lookup` (traffic and weather for one hour), `peak` (busiest hours) and `compare` (weekday vs weekend).
+- Logging: every module uses `logging.getLogger(__name__)`. The entry points write to the console and to a log file (`capstone_part2/pipeline.log`, `capstone_part2/mini_app/app.log`) in the format `timestamp | level | module | message`. DEBUG = intermediate values (only with `--debug`), INFO = milestones, WARNING = rows changed or dropped (with count and reason), ERROR = the run cannot continue.
+
+### How to run Part 2
+
+All Part 2 commands are run from inside the `capstone_part2` folder.
+
+```bash
+cd capstone_part2
+```
+
+```bash
+pip3 install numpy pandas matplotlib
+```
+
+```bash
+python3 pipeline.py
+```
+
+```bash
+python3 mini_app/traffic_app.py compare
+```
 
 ## Part 3 – Machine learning (to be added)
 
