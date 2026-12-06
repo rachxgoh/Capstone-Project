@@ -1,0 +1,38 @@
+2026-12-06 16:50:46 | INFO     | pipeline | Pipeline started (log level: INFO)
+2026-12-06 16:50:46 | INFO     | pipeline | Loading raw data from part1_data_analytics/Metro_Interstate_Traffic_Volume.csv
+2026-12-06 16:50:46 | INFO     | pipeline | Raw data loaded successfully: 48204 rows, 9 columns
+2026-12-06 16:50:46 | INFO     | pipeline | Schema check passed: all 9 expected columns present
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'holiday' for extra spaces: none found
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'weather_main' for extra spaces: none found
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'weather_description' for extra spaces: none found
+2026-12-06 16:50:46 | WARNING  | pipeline | Standardised 1730 row(s) of 'weather_description' to lower case (reason: same label written in different cases, e.g. 'Sky is Clear')
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'weather_main' labels: already consistent (11 categories)
+2026-12-06 16:50:46 | WARNING  | pipeline | Relabelled 48143 row(s) of 'holiday' from 'None' to 'No Holiday' (reason: 'None' is a label, not a missing value)
+2026-12-06 16:50:46 | INFO     | pipeline | Parsed 'date_time': all 48204 values valid (2012-10-02 09:00:00 to 2018-09-30 23:00:00)
+2026-12-06 16:50:46 | INFO     | pipeline | Checked for missing values: none found in any column
+2026-12-06 16:50:46 | WARNING  | pipeline | Dropped 17 exact duplicate row(s) (reason: identical in every column)
+2026-12-06 16:50:46 | INFO     | pipeline | Kept 7612 row(s) that repeat an earlier timestamp: the source records one row per weather condition in the same hour, so these are not errors
+2026-12-06 16:50:46 | WARNING  | pipeline | Imputed 10 row(s) of 'temp' with the monthly median (reason: impossible temperature outside 200–330 K, e.g. 0 K sensor errors)
+2026-12-06 16:50:46 | WARNING  | pipeline | Imputed 1 row(s) of 'rain_1h' with the monthly median (reason: impossible rainfall above 1,000 mm in one hour or below 0)
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'snow_1h' for negative or missing snowfall: none found
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'clouds_all' for cloud cover outside 0–100%: none found
+2026-12-06 16:50:46 | INFO     | pipeline | Checked 'traffic_volume' for negative values: none found
+2026-12-06 16:50:46 | WARNING  | pipeline | Data gap of 10 days 03:00:00 ending 2013-11-06 04:00:00 (reason: sensor offline; rows kept, no data to fill)
+2026-12-06 16:50:46 | WARNING  | pipeline | Data gap of 307 days 19:00:00 ending 2015-06-11 20:00:00 (reason: sensor offline; rows kept, no data to fill)
+2026-12-06 16:50:46 | WARNING  | pipeline | 3 day(s) with average traffic below 500 vehicles/hour: 2013-01-29, 2013-09-03, 2016-07-23 (possible road closure, sensor fault or only part of the day recorded; rows kept)
+2026-12-06 16:50:46 | INFO     | pipeline | Cleaning finished: 48204 rows in, 48187 rows out (17 removed)
+2026-12-06 16:50:46 | INFO     | feature_engineering | Feature engineering started: dataset shape before = 48187 rows x 9 columns
+2026-12-06 16:50:46 | INFO     | feature_engineering | Added time features: hour, day_of_week, is_weekend, hour_sin, hour_cos, dow_sin, dow_cos, is_holiday
+2026-12-06 16:50:46 | INFO     | feature_engineering | Added weather features: 11 one-hot weather columns, is_precipitation, is_low_visibility, is_severe_weather
+2026-12-06 16:50:46 | INFO     | feature_engineering | Added scaled features: temp_scaled (z-score), clouds_scaled (min-max 0–1)
+2026-12-06 16:50:46 | INFO     | feature_engineering | Added congestion_category from traffic_volume quartiles: Low=12047, Medium=12049, High=12054, Severe=12037
+2026-12-06 16:50:46 | INFO     | feature_engineering | Feature engineering finished: dataset shape after = 48187 rows x 34 columns
+2026-12-06 16:50:47 | INFO     | pipeline | Saved cleaned and featured dataset to capstone_part2/data/traffic_clean_features.csv (48187 rows, 34 columns)
+2026-12-06 16:50:47 | INFO     | visualizations | Creating figures in figures/
+2026-12-06 16:50:47 | INFO     | visualizations | Figure 1 values: weekday peak at 16:00 (6189 vehicles/hour), weekend peak at 12:00 (4372 vehicles/hour)
+2026-12-06 16:50:47 | INFO     | visualizations | Saved figure: figures/fig1_hourly_weekday_vs_weekend.png
+2026-12-06 16:50:47 | INFO     | visualizations | Saved figure: figures/fig2_traffic_distribution.png
+2026-12-06 16:50:47 | INFO     | visualizations | Figure 3 values: Severe share by weather – Clouds=29.1%, Haze=26.8%, Drizzle=25.9%, Rain=25.8%, Mist=23.2%, Fog=22.6%, Clear=22.3%, Thunderstorm=21.7%, Smoke=20.0%, Snow=18.4%, Squall=0.0%
+2026-12-06 16:50:47 | INFO     | visualizations | Saved figure: figures/fig3_congestion_by_weather.png
+2026-12-06 16:50:47 | INFO     | visualizations | All 3 figures saved
+2026-12-06 16:50:47 | INFO     | pipeline | Pipeline finished successfully
