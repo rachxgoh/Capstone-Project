@@ -4,6 +4,8 @@ Part 3 – Task 2: unsupervised machine learning.
     K-means clustering – groups hours by time of day, weekday/weekend,
                          weather severity and traffic volume, then describes
                          what each cluster represents.
+    Association rules  – discretises time of day, day type and weather, and
+                         mines rules (apriori) that predict the congestion level.
 
 Run from the capstone_part3 folder:
     python unsupervised.py
@@ -18,6 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from mlxtend.frequent_patterns import apriori, association_rules  # noqa: E402
 from sklearn.cluster import KMeans  # noqa: E402
 from sklearn.metrics import silhouette_score  # noqa: E402
 from sklearn.preprocessing import StandardScaler  # noqa: E402
@@ -122,9 +125,36 @@ def add_proxy_label(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def weather_group(weather_main: pd.Series) -> pd.Series:
+    """Group the 11 weather types into 5 easy-to-read groups."""
+    groups = {"Clear": "Clear", "Clouds": "Cloudy",
+              "Rain": "Rain/Drizzle", "Drizzle": "Rain/Drizzle",
+              "Snow": "Snow", "Thunderstorm": "Storm", "Squall": "Storm",
+              "Mist": "Low visibility", "Fog": "Low visibility",
+              "Haze": "Low visibility", "Smoke": "Low visibility"}
+    return weather_main.map(groups)
+
+
+def time_of_day(hour: pd.Series) -> pd.Series:
+    """Group the 24 hours into 5 periods of the day."""
+    bins = [-1, 5, 9, 14, 18, 23]
+    labels = ["Night (0-5)", "Morning peak (6-9)", "Midday (10-14)",
+              "Afternoon peak (15-18)", "Evening (19-23)"]
+    return pd.cut(hour, bins=bins, labels=labels).astype(str)
+
+
+def day_type(df: pd.DataFrame) -> pd.Series:
+    """Holiday, Weekend or Weekday for each row."""
+    return np.where(df["is_holiday"] == 1, "Holiday",
+                    np.where(df["is_weekend"] == 1, "Weekend", "Weekday"))
+
+
 CLUSTER_FEATURES = ["hour_sin", "hour_cos", "is_weekend", "weather_severity", "traffic_volume"]
 K_VALUES = range(2, 9)
 CHOSEN_K = 4
+MIN_SUPPORT = 0.01
+MIN_CONFIDENCE = 0.5
+TOP_RULES = 10
 
 
 def add_weather_severity(df: pd.DataFrame) -> pd.DataFrame:
@@ -208,6 +238,57 @@ def run_kmeans(df: pd.DataFrame) -> pd.DataFrame:
     return profiles
 
 
+# Association rules
+def build_transactions(df: pd.DataFrame) -> pd.DataFrame:
+    """One-hot 'basket' per row: time of day, day type, weather and congestion level."""
+    items = pd.DataFrame({
+        "time": time_of_day(df["hour"]),
+        "day": day_type(df),
+        "weather": weather_group(df["weather_main"]),
+        "congestion": df["congestion_category"],
+    })
+    return pd.get_dummies(items, prefix_sep="=").astype(bool)
+
+
+def rule_sentence(row) -> str:
+    conditions = " + ".join(sorted(i.split("=", 1)[1] for i in row["antecedents"]))
+    level = next(iter(row["consequents"])).split("=", 1)[1]
+    return (f"In {conditions} hours, congestion is {level} {row['confidence']:.0%} of the "
+            f"time: {row['lift']:.1f} times more often than in an average hour.")
+
+
+def run_association_rules(df: pd.DataFrame) -> pd.DataFrame:
+    basket = build_transactions(df)
+    itemsets = apriori(basket, min_support=MIN_SUPPORT, use_colnames=True)
+    rules = association_rules(itemsets, metric="confidence", min_threshold=MIN_CONFIDENCE)
+    logger.info("Apriori found %d frequent itemsets and %d rules (support >= %.2f, "
+                "confidence >= %.2f)", len(itemsets), len(rules), MIN_SUPPORT, MIN_CONFIDENCE)
+
+    # Keep rules that predict a congestion level from conditions only.
+    predicts_congestion = rules["consequents"].apply(
+        lambda c: len(c) == 1 and next(iter(c)).startswith("congestion="))
+    conditions_only = rules["antecedents"].apply(
+        lambda a: not any(i.startswith("congestion=") for i in a))
+    rules = rules[predicts_congestion & conditions_only]
+    rules = rules.sort_values(["lift", "confidence"], ascending=False).head(TOP_RULES)
+
+    top = pd.DataFrame({
+        "if": rules["antecedents"].apply(lambda a: " AND ".join(sorted(a))),
+        "then": rules["consequents"].apply(lambda c: next(iter(c))),
+        "support": rules["support"].round(4),
+        "confidence": rules["confidence"].round(3),
+        "lift": rules["lift"].round(2),
+        "plain_language": rules.apply(rule_sentence, axis=1),
+    })
+    path = RESULTS_DIR / "association_rules_top.csv"
+    top.to_csv(path, index=False)
+    for _, r in top.iterrows():
+        logger.info("Rule: IF %s THEN %s (support=%.4f, confidence=%.3f, lift=%.2f)",
+                    r["if"], r["then"], r["support"], r["confidence"], r["lift"])
+    logger.info("Saved top %d rules by lift to %s", len(top), short_path(path))
+    return top
+
+
 def main() -> int:
     setup_logging("unsupervised.log")
     logger.info("Unsupervised learning started")
@@ -216,6 +297,7 @@ def main() -> int:
 
     df = add_weather_severity(add_proxy_label(load_data()))
     run_kmeans(df)
+    run_association_rules(df)
     logger.info("Unsupervised learning finished")
     return 0
 
