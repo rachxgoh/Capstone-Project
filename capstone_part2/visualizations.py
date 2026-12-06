@@ -1,0 +1,85 @@
+"""
+Part 2 – Task 3: Matplotlib visualisations of traffic patterns.
+
+One figure, saved to figures/:
+    1. fig1_hourly_weekday_vs_weekend.png – average traffic by hour, weekday vs weekend
+"""
+
+import logging
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # draw to files only, no window needed
+import matplotlib.pyplot as plt
+import pandas as pd
+
+logger = logging.getLogger(__name__)
+
+# Colours (colour-blind-safe pair for two series).
+BLUE = "#257de0"
+ORANGE = "#f47230"
+TEXT = "#191919"
+MUTED = "#666666"
+GRID = "#e5e5e5"
+
+
+def _style_axes(ax) -> None:
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color(MUTED)
+    ax.tick_params(colors=MUTED)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def _save(fig, path: Path) -> None:
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    logger.info("Saved figure: %s/%s", path.parent.name, path.name)
+
+
+def plot_hourly_weekday_vs_weekend(df: pd.DataFrame, out_dir: Path) -> Path:
+    """Figure 1: average traffic for each hour, weekdays vs weekends."""
+    hourly = df.groupby(["is_weekend", "hour"])["traffic_volume"].mean().unstack(level=0)
+    weekday, weekend = hourly[0], hourly[1]
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.plot(weekday.index, weekday.values, color=BLUE, linewidth=2, marker="o",
+            markersize=4, label="Weekday (Mon–Fri)")
+    ax.plot(weekend.index, weekend.values, color=ORANGE, linewidth=2, marker="o",
+            markersize=4, label="Weekend (Sat–Sun)")
+
+    # Weekday label above, weekend below, so they don't overlap.
+    for series, offset, va in ((weekday, (0, 10), "bottom"), (weekend, (45, -14), "top")):
+        peak_hour = int(series.idxmax())
+        ax.annotate(f"peak {peak_hour}:00\n{series.max():,.0f}",
+                    xy=(peak_hour, series.max()), xytext=offset,
+                    textcoords="offset points", ha="center", va=va, fontsize=9, color=TEXT)
+
+    ax.set_title("Average traffic by hour of day: weekday vs weekend", color=TEXT, loc="left")
+    ax.set_xlabel("Hour of day (0 = midnight)", color=TEXT)
+    ax.set_ylabel("Average vehicles per hour", color=TEXT)
+    ax.set_xticks(range(0, 24, 2))
+    ax.set_ylim(0, max(weekday.max(), weekend.max()) * 1.15)
+    ax.legend(frameon=False)
+    _style_axes(ax)
+
+    logger.info("Figure 1 values: weekday peak at %d:00 (%.0f vehicles/hour), "
+                "weekend peak at %d:00 (%.0f vehicles/hour)",
+                int(weekday.idxmax()), weekday.max(), int(weekend.idxmax()), weekend.max())
+
+    path = out_dir / "fig1_hourly_weekday_vs_weekend.png"
+    _save(fig, path)
+    return path
+
+
+def create_all_figures(df: pd.DataFrame, out_dir: Path) -> list:
+    """Create every figure and return the saved file paths."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Creating figures in %s/", out_dir.name)
+    paths = [
+        plot_hourly_weekday_vs_weekend(df, out_dir),
+    ]
+    logger.info("All %d figures saved", len(paths))
+    return paths
