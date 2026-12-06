@@ -2,14 +2,16 @@
 Part 2 – Task 4: mini traffic analytics command-line app.
 
 Reads the processed dataset made by pipeline.py (data/traffic_clean_features.csv)
-and answers two kinds of question:
+and answers three kinds of question:
 
     lookup   – traffic and weather for a specific date and hour
     peak     – the busiest hours of the day (high-traffic periods)
+    compare  – weekday vs weekend traffic
 
 Examples (run from the capstone_part2 folder):
     python mini_app/traffic_app.py lookup --datetime "2017-03-15 08:00"
     python mini_app/traffic_app.py peak --day-type weekday --top 5
+    python mini_app/traffic_app.py compare
 
 print() is used ONLY for the answers shown to the user. Everything else goes
 through logging (console + mini_app/app.log).
@@ -129,6 +131,26 @@ def cmd_peak(df: pd.DataFrame, args: argparse.Namespace) -> None:
         print(f"  {rank}. {hour:02d}:00–{hour:02d}:59  {avg:,.0f}")
 
 
+def cmd_compare(df: pd.DataFrame, args: argparse.Namespace) -> None:
+    """Weekday vs weekend traffic."""
+    print(f"{'':22}{'Weekday':>10}{'Weekend':>10}")
+    stats = {}
+    for label, flag in (("Weekday", 0), ("Weekend", 1)):
+        part = df[df["is_weekend"] == flag]
+        hourly = part.groupby("hour")["traffic_volume"].mean()
+        stats[label] = {
+            "avg": part["traffic_volume"].mean(),
+            "severe": (part["congestion_category"] == "Severe").mean() * 100,
+            "peak_hour": int(hourly.idxmax()),
+        }
+    wd, we = stats["Weekday"], stats["Weekend"]
+    print(f"{'Average vehicles/hour':22}{wd['avg']:>10,.0f}{we['avg']:>10,.0f}")
+    print(f"{'Hours rated Severe':22}{wd['severe']:>9.1f}%{we['severe']:>9.1f}%")
+    print(f"{'Busiest hour':22}{wd['peak_hour']:>7d}:00{we['peak_hour']:>7d}:00")
+    diff = (wd["avg"] - we["avg"]) / we["avg"] * 100
+    print(f"Weekdays carry {diff:.0f}% more traffic per hour than weekends on average.")
+
+
 def positive_int(text: str) -> int:
     try:
         value = int(text)
@@ -152,6 +174,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_peak.add_argument("--top", type=positive_int, default=5, help="how many hours (1–24)")
     p_peak.set_defaults(func=cmd_peak)
 
+    p_compare = sub.add_parser("compare", help="weekday vs weekend traffic")
+    p_compare.set_defaults(func=cmd_compare)
     return parser
 
 
