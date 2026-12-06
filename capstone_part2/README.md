@@ -19,7 +19,6 @@ capstone_part2/
 │   └── traffic_clean_features.csv  ← cleaned + featured dataset (input for Part 3)
 ├── pipeline.log              ← sample log from a full pipeline run
 ├── REPORT.md                 ← 1–2 page methodology and findings report
-├── requirements.txt
 └── README.md
 ```
 
@@ -30,7 +29,7 @@ The raw data is read from `../part1_data_analytics/Metro_Interstate_Traffic_Volu
 Python 3.10 or newer. Install the libraries once:
 
 ```bash
-pip3 install -r requirements.txt
+pip3 install numpy pandas matplotlib
 ```
 
 (Anaconda already includes them.)
